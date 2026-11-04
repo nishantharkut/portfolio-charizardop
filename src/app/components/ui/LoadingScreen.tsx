@@ -11,10 +11,6 @@ interface RetroDragonLoaderProps {
   fallbackTimeoutMs?: number;
 }
 
-/**
- * FractalCoreLoader — faithful port of the reference HTML fractal spinner.
- * With cinematic full-length background video playback on initial visit.
- */
 export default function RetroDragonLoader({
   type,
   onComplete,
@@ -102,7 +98,47 @@ export default function RetroDragonLoader({
     }
   }, [videoSrc]);
 
-  // Guaranteed fallback timer: NEVER gets reset by re-renders
+  // ── High-Precision 60 FPS RequestAnimationFrame Video Progress Tracker ─────
+  useEffect(() => {
+    if (!show || !videoSrc) return;
+    const video = videoElRef.current;
+    if (!video) return;
+
+    let rafId: number;
+    const loop = () => {
+      if (video.duration && !video.paused) {
+        const p = (video.currentTime / video.duration) * 100;
+        setProgress((prev) => Math.max(prev, Math.min(100, p)));
+
+        if (video.currentTime >= video.duration - 0.25 || p >= 98.5) {
+          setVideoEnded(true);
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(rafId);
+  }, [show, videoSrc]);
+
+  // Smooth progress increment when video is NOT present (casual / returning visitor)
+  useEffect(() => {
+    if (!show || videoSrc) return;
+    const startTime = Date.now();
+    const duration = fallbackTimeoutMs || 1400;
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const p = Math.min(100, (elapsed / duration) * 100);
+      setProgress(p);
+      if (p >= 100) {
+        clearInterval(interval);
+        callCompleteOnce();
+      }
+    }, 20);
+    return () => clearInterval(interval);
+  }, [show, videoSrc, fallbackTimeoutMs, callCompleteOnce]);
+
+  // Guaranteed fallback safety net: dismiss after maxWait
   useEffect(() => {
     if (!show) {
       setProgress(0);
@@ -111,7 +147,6 @@ export default function RetroDragonLoader({
       return;
     }
 
-    // Max wait time: 8.0 seconds for starter (video is 7.44s), 1.5s for casual
     const maxWait = fallbackTimeoutMs || (type === "starter" && !isReturningVisitor ? 8000 : 1500);
     const timer = setTimeout(() => {
       setProgress(100);
@@ -125,36 +160,19 @@ export default function RetroDragonLoader({
   useEffect(() => {
     if (videoEnded) {
       setProgress(100);
-      const timer = setTimeout(() => callCompleteOnce(), 100);
+      const timer = setTimeout(() => callCompleteOnce(), 120);
       return () => clearTimeout(timer);
     }
   }, [videoEnded, callCompleteOnce]);
 
-  // ── Text cycler ──────────────────────────────────────────────────────────
-  const phrases = [
-    "LOADING PORTFOLIO...",
-    "RENDERING 3D SCENE...",
-    "PAINTING BRUSHSTROKES...",
-    "SPINNING UP THE DRAGON...",
-    "BREWING DARK COFFEE...",
-    "BEST VIEWED ON DESKTOP",
-  ];
-  const [textIndex, setTextIndex] = useState(0);
-  const [textVisible, setTextVisible] = useState(true);
-
-  useEffect(() => {
-    if (!show) return;
-    const interval = setInterval(() => {
-      setTextVisible(false);
-      setTimeout(() => {
-        setTextIndex((i) => (i + 1) % phrases.length);
-        setTextVisible(true);
-      }, 400);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, [show, phrases.length]);
-
   if (!show) return null;
+
+  // Circular progress calculations (Radius = 48, Circumference = 2 * PI * 48 = 301.593)
+  const radius = 48;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+  const roundedProgress = Math.min(100, Math.round(progress));
+  const isTripleDigit = roundedProgress >= 100;
 
   return (
     <motion.div
@@ -169,103 +187,7 @@ export default function RetroDragonLoader({
         backgroundColor: "#060608",
       }}
     >
-      {/* ── Font + all fractal keyframes ─────────────────────────────────── */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
-        /* Fractal spinner — CSS variables */
-        .fractal-wrap {
-          --color-one:   #D5722E;
-          --color-two:   #F5B041;
-          --color-three: rgba(213, 114, 46, 0.5);
-          --color-four:  rgba(42, 42, 42, 0.5);
-          --color-five:  rgba(245, 176, 65, 0.4);
-          --t: 2.5s;
-
-          position: relative;
-          width: 100px;
-          height: 100px;
-          border-radius: 50%;
-          overflow: hidden;
-          box-shadow: 0 0 30px 0 var(--color-three), 0 20px 50px 0 var(--color-four);
-          animation: fColorize calc(var(--t) * 3) ease-in-out infinite;
-        }
-
-        /* Ring — replaces ::before */
-        .fractal-ring {
-          position: absolute;
-          inset: 0;
-          border-radius: 50%;
-          border-top:    2px solid var(--color-one);
-          border-bottom: 2px solid var(--color-two);
-          background: linear-gradient(180deg, var(--color-five), var(--color-four));
-          box-shadow:
-            inset 0 10px 10px 0 var(--color-three),
-            inset 0 -10px 10px 0 var(--color-four);
-        }
-
-        /* Colored box revealed through fractal mask */
-        .fractal-box {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, var(--color-one) 20%, var(--color-two) 80%);
-          mask: url(#fClip);
-          -webkit-mask: url(#fClip);
-        }
-
-        /* SVG sits on top, positions itself absolutely */
-        .fractal-svg {
-          position: absolute;
-          top: 0; left: 0;
-        }
-
-        /* The mask group gets the contrast filter + animation */
-        #fClip {
-          filter: contrast(15);
-          animation: fRoundness calc(var(--t) / 2) linear infinite;
-        }
-
-        /* Every polygon in the mask is blurred so they goo together */
-        #fClip polygon { filter: blur(7px); }
-
-        #fClip polygon:nth-child(1) { transform-origin: 75% 25%; transform: rotate(90deg); }
-        #fClip polygon:nth-child(2) { transform-origin: 50% 50%; animation: fRotation var(--t) linear infinite reverse; }
-        #fClip polygon:nth-child(3) { transform-origin: 50% 60%; animation: fRotation var(--t) linear infinite;         animation-delay: calc(var(--t) / -3);   }
-        #fClip polygon:nth-child(4) { transform-origin: 40% 40%; animation: fRotation var(--t) linear infinite reverse; }
-        #fClip polygon:nth-child(5) { transform-origin: 40% 40%; animation: fRotation var(--t) linear infinite reverse; animation-delay: calc(var(--t) / -2);   }
-        #fClip polygon:nth-child(6) { transform-origin: 60% 40%; animation: fRotation var(--t) linear infinite;         }
-        #fClip polygon:nth-child(7) { transform-origin: 60% 40%; animation: fRotation var(--t) linear infinite;         animation-delay: calc(var(--t) / -1.5); }
-
-        @keyframes fRotation {
-          0%   { transform: rotate(0deg);   }
-          100% { transform: rotate(360deg); }
-        }
-        @keyframes fRoundness {
-          0%,  100% { filter: contrast(15); }
-          20%, 40%  { filter: contrast(3);  }
-          60%       { filter: contrast(15); }
-        }
-        @keyframes fColorize {
-          0%,  100% { filter: hue-rotate(0deg);   }
-          20%       { filter: hue-rotate(-20deg);  }
-          40%       { filter: hue-rotate(-40deg);  }
-          60%       { filter: hue-rotate(-60deg);  }
-          80%       { filter: hue-rotate(-30deg);  }
-        }
-      `}</style>
-
-      {/* ── SVG filter for bg video ───────────────────────────────────────── */}
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-        <defs>
-          <filter id="invertSharpen" x="-20%" y="-20%" width="140%" height="140%">
-            <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="inverted" />
-            <feConvolveMatrix in="inverted" order="3 3" kernelMatrix="0 -1 0 -1 6 -1 0 -1 0" divisor="1" bias="0" edgeMode="duplicate" result="sharpened" />
-            <feBlend in="SourceGraphic" in2="sharpened" mode="multiply" />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* ── Background video (seamless looping background video) ── */}
+      {/* ── Background video (crisp, zero-filter, GPU friendly) ── */}
       {videoSrc && (
         <video
           ref={(el) => { videoElRef.current = el; }}
@@ -275,7 +197,6 @@ export default function RetroDragonLoader({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            filter: "blur(3px) url(#invertSharpen)",
             transform: "translateZ(0)",
             backgroundColor: "#060608",
           }}
@@ -284,16 +205,6 @@ export default function RetroDragonLoader({
           loop
           playsInline
           preload="auto"
-          onTimeUpdate={() => {
-            const el = videoElRef.current;
-            if (el && el.duration) {
-              const currentP = (el.currentTime / el.duration) * 100;
-              setProgress((p) => Math.max(p, Math.min(100, currentP)));
-              if (el.currentTime >= el.duration - 0.3 || currentP >= 98) {
-                setVideoEnded(true);
-              }
-            }
-          }}
           onEnded={() => {
             setProgress(100);
             setVideoEnded(true);
@@ -307,114 +218,266 @@ export default function RetroDragonLoader({
         </video>
       )}
 
-      {/* ── Dark overlay ─────────────────────────────────────────────────── */}
-      <div aria-hidden style={{ position: "absolute", inset: 0, background: videoSrc ? "rgba(0,0,0,0.52)" : "rgba(6,6,8,0.97)", zIndex: 5 }} />
+      {/* ── Seamless Cinematic Vignette Overlay ──
+          Focal center on dragon's head/fire (45% Y) while fading outer bounds to #060608 */}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: videoSrc
+            ? "radial-gradient(circle at 50% 45%, rgba(6, 6, 8, 0.04) 0%, rgba(6, 6, 8, 0.32) 65%, rgba(6, 6, 8, 0.90) 100%)"
+            : "rgba(6, 6, 8, 0.98)",
+          zIndex: 5,
+        }}
+      />
 
-      {/* ── Glassmorphism panel ──────────────────────────────────────────── */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{
-          display: "flex", flexDirection: "column", alignItems: "center",
-          padding: "48px 56px",
-          background: "rgba(252, 250, 239, 0.08)",
-          backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-          borderRadius: 24,
-          border: "1px solid rgba(245, 176, 65, 0.20)",
-          boxShadow: "0 8px 48px rgba(213, 114, 46, 0.18), 0 2px 16px rgba(0,0,0,0.55)",
-        }}>
+      {/* ── Minimalist Frameless Loader — Shifted to Lower-Center (Torso / Chest Level) ──
+          Leaves Charizard's head, horns, glowing eyes, and fire 100% unobstructed */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 10,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+          padding: "0 20px",
+          transform: "translateY(54px)",
+        }}
+      >
+        {/* Precision Circular Gauge */}
+        <div
+          style={{
+            position: "relative",
+            width: 120,
+            height: 120,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 14,
+          }}
+        >
+          {/* Subtle warm ember glow backplate */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              width: 90,
+              height: 90,
+              borderRadius: "50%",
+              background: "radial-gradient(circle, rgba(245, 176, 65, 0.18) 0%, transparent 70%)",
+              filter: "blur(8px)",
+            }}
+          />
 
-          {/* Fractal spinner — scaled up 1.2× via wrapper */}
-          <div style={{ transform: "scale(1.2)", marginBottom: 60 }}>
-            <div className="fractal-wrap">
-              {/* Ring (replaces ::before pseudo-element) */}
-              <div className="fractal-ring" />
+          <svg
+            width="120"
+            height="120"
+            viewBox="0 0 120 120"
+            style={{
+              position: "absolute",
+              inset: 0,
+              transform: "rotate(-90deg)",
+            }}
+            aria-hidden
+          >
+            <defs>
+              <linearGradient id="flameProgressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FFF6DE" />
+                <stop offset="35%" stopColor="#F5B041" />
+                <stop offset="100%" stopColor="#D5722E" />
+              </linearGradient>
+            </defs>
 
-              {/* Hidden SVG: defines the mask only — rendered at 0×0 so it doesn't block */}
-              <svg width="0" height="0" style={{ position: "absolute", display: "block", overflow: "visible" }} aria-hidden>
-                <defs>
-                  <mask id="fClip">
-                    <polygon points="0,0 100,0 100,100 0,100" fill="black" />
-                    <polygon points="25,25 75,25 50,75" fill="white" />
-                    <polygon points="50,25 75,75 25,75" fill="white" />
-                    <polygon points="35,35 65,35 50,65" fill="white" />
-                    <polygon points="35,35 65,35 50,65" fill="white" />
-                    <polygon points="35,35 65,35 50,65" fill="white" />
-                    <polygon points="35,35 65,35 50,65" fill="white" />
-                    <polygon points="35,35 65,35 50,65" fill="white" />
-                  </mask>
-                </defs>
-              </svg>
+            {/* Subtle outer accent hairline ring with 4 cardinal micro-notches */}
+            <circle
+              cx="60"
+              cy="60"
+              r="55"
+              fill="none"
+              stroke="rgba(252, 250, 239, 0.08)"
+              strokeWidth="1"
+              strokeDasharray="2 6"
+            />
+            {/* Cardinal ticks at 12, 3, 6, 9 o'clock */}
+            <line x1="60" y1="1" x2="60" y2="5" stroke="rgba(245, 176, 65, 0.45)" strokeWidth="1.5" />
+            <line x1="60" y1="115" x2="60" y2="119" stroke="rgba(245, 176, 65, 0.45)" strokeWidth="1.5" />
+            <line x1="1" y1="60" x2="5" y2="60" stroke="rgba(245, 176, 65, 0.45)" strokeWidth="1.5" />
+            <line x1="115" y1="60" x2="119" y2="60" stroke="rgba(245, 176, 65, 0.45)" strokeWidth="1.5" />
 
-              {/* The colored box revealed through the fractal mask */}
-              <div className="fractal-box" />
-            </div>
+            {/* Inner muted track */}
+            <circle
+              cx="60"
+              cy="60"
+              r={radius}
+              fill="none"
+              stroke="rgba(252, 250, 239, 0.12)"
+              strokeWidth="3"
+            />
+
+            {/* Active glowing progress stroke */}
+            <circle
+              cx="60"
+              cy="60"
+              r={radius}
+              fill="none"
+              stroke="url(#flameProgressGrad)"
+              strokeWidth="3.5"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              strokeLinecap="round"
+              style={{
+                transition: "stroke-dashoffset 80ms linear",
+                filter: "drop-shadow(0 0 8px rgba(245, 176, 65, 0.65))",
+              }}
+            />
+          </svg>
+
+          {/* Centered High-Contrast Percentage with Ample Breathing Room */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "center",
+              gap: 2,
+              userSelect: "none",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "var(--font-sora), system-ui, sans-serif",
+                fontSize: isTripleDigit ? 26 : 28,
+                fontWeight: 800,
+                lineHeight: 1,
+                letterSpacing: isTripleDigit ? "-0.04em" : "-0.02em",
+                color: "#FCFAEF",
+                textShadow: "0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(245, 176, 65, 0.5)",
+                transition: "font-size 150ms ease",
+              }}
+            >
+              {roundedProgress}
+            </span>
+            <span
+              style={{
+                fontFamily: "var(--font-sora), system-ui, sans-serif",
+                fontSize: 12,
+                fontWeight: 700,
+                color: "#F5B041",
+                textShadow: "0 2px 8px rgba(0, 0, 0, 0.9)",
+              }}
+            >
+              %
+            </span>
           </div>
+        </div>
 
-          {/* Cycling text */}
-          <div style={{
-            fontFamily: "'Press Start 2P', monospace",
-            fontSize: 10,
-            color: "#FCFAEF",
-            letterSpacing: 2,
-            marginBottom: 20,
-            textAlign: "center",
-            height: 14,
-            opacity: textVisible ? 1 : 0,
-            transition: "opacity 0.4s ease-in-out",
-            textShadow: "0 0 14px rgba(213,114,46,0.8)",
-            whiteSpace: "nowrap",
-          }}>
-            {phrases[textIndex]}
-          </div>
-
-          {/* Progress bar (directly bound to video playback progress) */}
-          <div style={{ width: 280, height: 6, background: "rgba(252,250,239,0.12)", borderRadius: 10, overflow: "hidden", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.2)" }}>
-            <div style={{
-              height: "100%",
-              background: "linear-gradient(90deg, #D5722E, #F5B041)",
-              borderRadius: 10,
-              boxShadow: "0 0 10px rgba(213,114,46,0.6)",
-              width: `${progress}%`,
-              transition: "width 180ms linear",
-            }} />
-          </div>
-
+        {/* Clean, Human Brand & Subtitle (No duplicate progress bars) */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 4,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "var(--font-sora), system-ui, sans-serif",
+              fontSize: "clamp(13px, 3.2vw, 15px)",
+              fontWeight: 700,
+              letterSpacing: "0.24em",
+              textTransform: "uppercase",
+              color: "#FCFAEF",
+              textShadow: "0 2px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(245, 176, 65, 0.35)",
+              userSelect: "none",
+            }}
+          >
+            Nishant Harkut
+          </span>
+          <span
+            style={{
+              fontFamily: "var(--font-jetbrains-mono), monospace, system-ui",
+              fontSize: "clamp(10px, 2.5vw, 11px)",
+              fontWeight: 600,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "rgba(245, 176, 65, 0.8)",
+              textShadow: "0 2px 8px rgba(0, 0, 0, 0.9)",
+              userSelect: "none",
+            }}
+          >
+            Portfolio Experience
+          </span>
         </div>
       </div>
 
-      {/* ── Discreet Neubrutalist Skip Button (Available after 1.0s for busy recruiters) ── */}
+      {/* ── Tactile Neubrutalist Skip Button ─────────────────────────────────── */}
       {canSkip && videoSrc && (
         <button
           type="button"
           onClick={handleSkip}
           style={{
             position: "absolute",
-            bottom: 24,
-            right: 24,
+            bottom: "clamp(18px, 4vh, 28px)",
+            right: "clamp(18px, 4vw, 28px)",
             zIndex: 30,
-            padding: "8px 16px",
-            fontFamily: "'Press Start 2P', monospace",
-            fontSize: 9,
-            letterSpacing: 1,
+            padding: "9px 18px",
+            fontFamily: "var(--font-sora), system-ui, sans-serif",
+            fontSize: 12,
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
             color: "#FCFAEF",
-            backgroundColor: "rgba(10, 11, 15, 0.8)",
+            backgroundColor: "rgba(10, 11, 16, 0.88)",
             backdropFilter: "blur(8px)",
             WebkitBackdropFilter: "blur(8px)",
-            border: "2px solid #F5B041",
-            borderRadius: 8,
-            boxShadow: "3px 3px 0px #D5722E",
+            border: "1.5px solid rgba(245, 176, 65, 0.6)",
+            borderRadius: 6,
+            boxShadow: "3px 3px 0px #D5722E, 0 4px 14px rgba(0,0,0,0.6)",
             cursor: "pointer",
-            transition: "all 0.2s ease",
+            transition: "all 0.16s ease",
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translate(1px, 1px)";
+            e.currentTarget.style.transform = "translate(2px, 2px)";
             e.currentTarget.style.boxShadow = "1px 1px 0px #D5722E";
+            e.currentTarget.style.borderColor = "#F5B041";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = "translate(0, 0)";
-            e.currentTarget.style.boxShadow = "3px 3px 0px #D5722E";
+            e.currentTarget.style.boxShadow = "3px 3px 0px #D5722E, 0 4px 14px rgba(0,0,0,0.6)";
+            e.currentTarget.style.borderColor = "rgba(245, 176, 65, 0.6)";
           }}
         >
-          SKIP INTRO [ESC] ✕
+          <span>Skip Intro</span>
+          <span
+            className="hidden sm:inline-block"
+            style={{
+              fontSize: 10,
+              padding: "2px 5px",
+              borderRadius: 3,
+              backgroundColor: "rgba(252, 250, 239, 0.12)",
+              color: "#F5B041",
+              fontFamily: "var(--font-jetbrains-mono), monospace",
+            }}
+          >
+            ESC
+          </span>
+          <span
+            className="sm:hidden"
+            style={{
+              color: "#F5B041",
+              fontSize: 12,
+              fontWeight: 800,
+            }}
+          >
+            ✕
+          </span>
         </button>
       )}
     </motion.div>
