@@ -265,7 +265,7 @@ export default function RetroDragonLoader({
         </defs>
       </svg>
 
-      {/* ── Background video (plays completely to the end; loop removed) ── */}
+      {/* ── Background video (seamless looping background video) ── */}
       {videoSrc && (
         <video
           ref={(el) => { videoElRef.current = el; }}
@@ -281,6 +281,7 @@ export default function RetroDragonLoader({
           }}
           autoPlay
           muted
+          loop
           playsInline
           preload="auto"
           onTimeUpdate={() => {
@@ -288,6 +289,9 @@ export default function RetroDragonLoader({
             if (el && el.duration) {
               const currentP = (el.currentTime / el.duration) * 100;
               setProgress((p) => Math.max(p, Math.min(100, currentP)));
+              if (el.currentTime >= el.duration - 0.3 || currentP >= 98) {
+                setVideoEnded(true);
+              }
             }
           }}
           onEnded={() => {

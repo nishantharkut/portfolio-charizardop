@@ -385,16 +385,59 @@ export default function Hero() {
     enableEffects: false
   });
   const [hasCanvasError, setHasCanvasError] = useState(false);
+  const [canvasRetryKey, setCanvasRetryKey] = useState(0);
+  const [retryAttempt, setRetryAttempt] = useState(0);
+  const [forceFallback, setForceFallback] = useState(false);
+  const retryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const MAX_CANVAS_RETRIES = 2;
+
   const [modelLoaded, setModelLoaded] = useState(false);
   const [canvasContainerReady, setCanvasContainerReady] = useState(false);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
 
+  // Cleanup retry timer on unmount
+  useEffect(() => {
+    return () => {
+      if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
+    };
+  }, []);
+
+  // Allow forcing fallback via URL param ?fallback=1 for immediate testing / inspection
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('fallback') === '1' || params.get('fallback') === 'true') {
+        setForceFallback(true);
+        signalModelReady(true);
+      }
+    }
+  }, [signalModelReady]);
+
+  const handleCanvasError = useCallback((error?: unknown) => {
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('Canvas ErrorBoundary caught error:', error);
+    }
+    // Always unblock global loading screen immediately
+    signalModelReady(true);
+
+    if (retryAttempt < MAX_CANVAS_RETRIES) {
+      if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
+      // Wait 1.8s then silently attempt re-mounting canvas
+      retryTimeoutRef.current = setTimeout(() => {
+        setRetryAttempt((prev) => prev + 1);
+        setCanvasRetryKey((prev) => prev + 1);
+      }, 1800);
+    } else {
+      setHasCanvasError(true);
+    }
+  }, [retryAttempt, signalModelReady]);
+
   // Defer Canvas mount until container is in the DOM to avoid R3F addEventListener(null) and insertBefore reconciliation errors
   useEffect(() => {
-    if (!canvasContainerRef.current || hasCanvasError) return;
+    if (!canvasContainerRef.current || hasCanvasError || forceFallback) return;
     const id = requestAnimationFrame(() => setCanvasContainerReady(true));
     return () => cancelAnimationFrame(id);
-  }, [hasCanvasError]);
+  }, [hasCanvasError, forceFallback]);
 
 
 
@@ -543,27 +586,30 @@ export default function Hero() {
 
       {/* Optimized 3D Canvas with Performance Monitoring — mount only after container is in DOM to avoid R3F ref/null errors */}
       <div ref={canvasContainerRef} className="absolute inset-0 pointer-events-none">
-        {!hasCanvasError && canvasContainerReady ? (
+        {!hasCanvasError && !forceFallback && canvasContainerReady ? (
           <ErrorBoundary
-            key="hero-canvas-boundary"
-            onError={(error) => {
-              if (process.env.NODE_ENV === 'development') {
-                console.error('Canvas ErrorBoundary caught error:', error);
-              }
-              setHasCanvasError(true);
-            }}
+            key={`hero-canvas-boundary-${canvasRetryKey}`}
+            onError={handleCanvasError}
             fallback={
-              <div className="w-full h-full flex items-center justify-center">
-                <div className="text-center text-white/70">
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-transparent)' }}>
-                    <div className="w-8 h-8 rounded" style={{ backgroundColor: 'var(--color-accent)' }}></div>
-                  </div>
-                  <p className="text-sm">3D Rendering Error</p>
+              <div className="absolute inset-0 pointer-events-none flex justify-center">
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'clamp(90px, 12vh, 115px)',
+                    width: 'clamp(760px, 71vw, 1030px)',
+                    height: 'clamp(430px, 64vh, 580px)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <CharizardFallback className="w-full h-full object-contain drop-shadow-[0_16px_40px_rgba(255,120,40,0.32)]" />
                 </div>
               </div>
             }
           >
-            <Canvas key="hero-canvas"
+            <Canvas
+              key={`hero-canvas-${canvasRetryKey}`}
               shadows={performanceSettings.shadows}
               gl={{
                 antialias: performanceSettings.antialias,
@@ -585,7 +631,7 @@ export default function Hero() {
                     console.warn('WebGL context lost, switching to fallback');
                   }
                   e.preventDefault();
-                  setHasCanvasError(true);
+                  handleCanvasError(new Error('WebGL context lost'));
                 });
               }}
             >
@@ -625,7 +671,7 @@ export default function Hero() {
                 <CharizardModel
                   capabilities={capabilities}
                   performanceSettings={performanceSettings}
-                  onError={() => setHasCanvasError(true)}
+                  onError={() => handleCanvasError(new Error('Model load error'))}
                   onModelLoaded={() => {
                     setModelLoaded(true);
                     signalModelReady(true); // ← dismiss global loader
@@ -664,13 +710,22 @@ export default function Hero() {
               />
             </Canvas>
           </ErrorBoundary>
-        ) : hasCanvasError ? (
-          <div key="hero-canvas-fallback" className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-white/50">
-              <div className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 bg-red-500/20 rounded-full flex items-center justify-center">
-                <div className="w-6 h-6 md:w-8 md:h-8 bg-red-500 rounded opacity-50"></div>
+        ) : (hasCanvasError || forceFallback) ? (
+          <div key="hero-canvas-fallback" className="absolute inset-0 pointer-events-none flex items-center justify-center">
+            <div className="absolute inset-0 pointer-events-none flex justify-center">
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'clamp(90px, 12vh, 115px)',
+                  width: 'clamp(760px, 71vw, 1030px)',
+                  height: 'clamp(430px, 64vh, 580px)',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'center',
+                }}
+              >
+                <CharizardFallback className="w-full h-full object-contain drop-shadow-[0_16px_40px_rgba(255,120,40,0.32)]" />
               </div>
-              <p className="text-xs md:text-sm font-medium opacity-70">3D Error</p>
             </div>
           </div>
         ) : null}
