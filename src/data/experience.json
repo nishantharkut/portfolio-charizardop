@@ -58,6 +58,15 @@
       "url": "https://github.com/learning-unlimited/ESP-Website/pulls?q=is%3Apr+is%3Amerged+author%3Anishantharkut"
     },
     {
+      "organization": "Mifos",
+      "logo": "/assets/logos/mifos.png",
+      "repository": "openMF/mifos-x-web-app-react, openMF/web-app",
+      "mergedPullRequests": 5,
+      "evidence": "5 merged pull requests in two web apps",
+      "summary": "Fixed Edit User silently dropping a user's roles and staff link on save, added missing user fields, and showed deposit amounts on product pages.",
+      "url": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Anishantharkut+org%3AopenMF"
+    },
+    {
       "organization": "Kiwix",
       "logo": "/assets/logos/kiwix.png",
       "repository": "openzim/mwoffliner",
@@ -74,6 +83,24 @@
       "evidence": "2 merged, maintainer-reviewed pull requests",
       "summary": "Extracted React selection controls from ActionItemModal in two reviewed refactors that reduced component responsibility without changing behaviour.",
       "url": "https://github.com/PalisadoesFoundation/talawa-admin/pulls?q=is%3Apr+is%3Amerged+author%3Anishantharkut"
+    },
+    {
+      "organization": "JoinMarket NG",
+      "logo": "/assets/logos/joinmarket-ng.png",
+      "repository": "joinmarket-ng/joinmarket-ng",
+      "mergedPullRequests": 1,
+      "evidence": "1 merged pull request",
+      "summary": "Made the wallet daemon honour its data directory setting for CoinJoin and tumbler takers.",
+      "url": "https://github.com/joinmarket-ng/joinmarket-ng/pulls?q=is%3Apr+is%3Amerged+author%3Anishantharkut"
+    },
+    {
+      "organization": "IOOS",
+      "logo": "/assets/logos/ioos.jpg",
+      "repository": "ioos/erddapy",
+      "mergedPullRequests": 1,
+      "evidence": "1 merged pull request",
+      "summary": "Corrected a typo in the xarray integration.",
+      "url": "https://github.com/ioos/erddapy/pulls?q=is%3Apr+is%3Amerged+author%3Anishantharkut"
     }
   ],
   "coreSkills": [

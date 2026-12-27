@@ -1,130 +1,53 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { SiGithub, SiX } from "react-icons/si";
+import { FaLinkedinIn } from "react-icons/fa";
+import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import "../styles/Home.css";
 
 const links = [
-  {
-    label: "nhnishantharkut@gmail.com",
-    href: "mailto:nhnishantharkut@gmail.com",
-    type: "Email",
-  },
-  {
-    label: "linkedin.com/in/nishant-harkut",
-    href: "https://linkedin.com/in/nishant-harkut",
-    type: "LinkedIn",
-  },
-  {
-    label: "github.com/nishantharkut",
-    href: "https://github.com/nishantharkut",
-    type: "GitHub",
-  },
-  {
-    label: "@HarkutNishant",
-    href: "https://x.com/HarkutNishant",
-    type: "X / Twitter",
-  },
+  { label: "nhnishantharkut@gmail.com", href: "mailto:nhnishantharkut@gmail.com", icon: EnvelopeIcon },
+  { label: "linkedin.com/in/nishant-harkut", href: "https://linkedin.com/in/nishant-harkut", icon: FaLinkedinIn },
+  { label: "github.com/nishantharkut", href: "https://github.com/nishantharkut", icon: SiGithub },
+  { label: "@HarkutNishant", href: "https://x.com/HarkutNishant", icon: SiX },
 ];
 
 export default function Contact() {
   return (
     <section id="contact" className="relative py-16 sm:py-20 md:py-24 lg:py-28">
       <div className="section-container">
-        {/* Heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="section-heading-gradient text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-4"
-        >
-          Get in touch
-        </motion.h2>
+        <h2 className="section-heading-gradient text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-4">Get in touch</h2>
+        <p className="section-lead">
+          Have a role or a project in mind, or just want to say hello? Write me a postcard. I usually reply within a day
+          or two.
+        </p>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-sm sm:text-base md:text-lg mb-12 sm:mb-16 max-w-xl"
-          style={{ color: "var(--color-text-muted)" }}
-        >
-          Have a project in mind, or just want to say hello? I&apos;d love to
-          hear from you.
-        </motion.p>
+        <Postcard />
 
-        {/* Two columns: form left, links right */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
-          {/* Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-          >
-            <ContactForm />
-          </motion.div>
-
-          {/* Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="flex flex-col justify-between"
-          >
-            <div>
-              <p
-                className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] mb-6"
-                style={{ color: "var(--color-text-muted)" }}
-              >
-                Find me on
-              </p>
-
-              <ul className="flex flex-col gap-5">
-                {links.map((link) => (
-                  <li key={link.href}>
-                    <a
-                      href={link.href}
-                      target={link.href.startsWith("mailto") ? undefined : "_blank"}
-                      rel={link.href.startsWith("mailto") ? undefined : "noopener noreferrer"}
-                      className="group flex items-baseline gap-3 transition-colors duration-200"
-                    >
-                      <span
-                        className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] w-20 sm:w-24 flex-shrink-0"
-                        style={{ color: "var(--color-text-muted)" }}
-                      >
-                        {link.type}
-                      </span>
-                      <span
-                        className="text-sm sm:text-base font-medium group-hover:text-[var(--color-accent)] transition-colors duration-200"
-                        style={{ color: "var(--color-text)" }}
-                      >
-                        {link.label}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Small note */}
-            <p
-              className="text-xs mt-10 lg:mt-0"
-              style={{ color: "var(--color-text-muted)", opacity: 0.5 }}
-            >
-              I typically reply within a day or two.
-            </p>
-          </motion.div>
-        </div>
+        <ul className="contact-links">
+          {links.map((link) => {
+            const external = !link.href.startsWith("mailto");
+            return (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                >
+                  <link.icon aria-hidden="true" />
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-
-function ContactForm() {
+function Postcard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -166,87 +89,67 @@ function ContactForm() {
     setTimeout(() => setStatus("idle"), 3500);
   }
 
-  const inputClass =
-    "neubrutalism-input w-full px-3 py-2.5 text-sm sm:text-base focus:outline-none";
-
   return (
-    <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
-      <div>
-        <label
-          className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] block mb-2"
-          style={{ color: "var(--color-text-muted)" }}
-        >
-          Name
-        </label>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          type="text"
-          className={inputClass}
-          placeholder="Your name"
-          style={{ color: "var(--color-text)" }}
-        />
-      </div>
+    <form className="postcard" onSubmit={handleSubmit}>
+      <div className="postcard-paper">
+        <div className="postcard-message">
+          <label htmlFor="contact-message">Your message</label>
+          <textarea
+            id="contact-message"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={7}
+            placeholder="Hi Nishant,"
+            required
+          />
+        </div>
 
-      <div>
-        <label
-          className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] block mb-2"
-          style={{ color: "var(--color-text-muted)" }}
-        >
-          Email
-        </label>
-        <input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          type="email"
-          className={inputClass}
-          placeholder="you@example.com"
-          style={{ color: "var(--color-text)" }}
-          required
-        />
-      </div>
+        <div className="postcard-address">
+          <div className="postcard-stamps" aria-hidden="true">
+            <svg className="postmark" viewBox="0 0 220 110">
+              <defs>
+                <path id="postmark-arc" d="M17 55a38 38 0 1 1 76 0a38 38 0 1 1 -76 0" />
+              </defs>
+              <circle cx="55" cy="55" r="52" />
+              <circle cx="55" cy="55" r="30" />
+              <text>
+                <textPath href="#postmark-arc" startOffset="3%">Surat, India</textPath>
+              </text>
+              <path d="M112 30q13 -10 26 0t26 0t26 0t26 0M114 47q13 -10 26 0t26 0t26 0t26 0M114 64q13 -10 26 0t26 0t26 0t26 0M112 81q13 -10 26 0t26 0t26 0t26 0" />
+            </svg>
+            <span className="stamp">
+              <span />
+            </span>
+          </div>
 
-      <div>
-        <label
-          className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] block mb-2"
-          style={{ color: "var(--color-text-muted)" }}
-        >
-          Message
-        </label>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          rows={4}
-          className={`${inputClass} resize-none`}
-          placeholder="What's on your mind?"
-          style={{ color: "var(--color-text)" }}
-          required
-        />
-      </div>
+          <label htmlFor="contact-name">Your name</label>
+          <input
+            id="contact-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            type="text"
+            autoComplete="name"
+          />
+          <label htmlFor="contact-email">Your email</label>
+          <input
+            id="contact-email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            autoComplete="email"
+            required
+          />
 
-      <div className="flex items-center gap-4 pt-2">
-        <button
-          type="submit"
-          disabled={status === "loading"}
-          className="neubrutalism-button px-6 py-2.5 text-sm font-medium disabled:opacity-50"
-          style={{
-            backgroundColor: "var(--color-accent)",
-            color: "var(--color-button-text)",
-            borderColor: "var(--color-text)",
-          }}
-        >
-          {status === "loading" ? "Sending..." : "Send message"}
-        </button>
-        {status === "success" && (
-          <span className="text-sm font-medium" style={{ color: "var(--color-success)" }}>
-            Sent
-          </span>
-        )}
-        {status === "error" && (
-          <span className="text-sm font-medium" style={{ color: "var(--color-error)" }}>
-            {errorMsg}
-          </span>
-        )}
+          <div className="postcard-send">
+            <button type="submit" disabled={status === "loading"} className="neubrutalism-button">
+              {status === "loading" ? "Sending..." : "Send message"}
+            </button>
+            <p role="status" data-state={status}>
+              {status === "success" && "Sent. Thank you!"}
+              {status === "error" && errorMsg}
+            </p>
+          </div>
+        </div>
       </div>
     </form>
   );

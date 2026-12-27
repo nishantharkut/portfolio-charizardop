@@ -41,7 +41,7 @@
 - **PocketBuddy** (Campus Finance Platform)
   - End-to-end platform with Kotlin Android connector, FastAPI services, React web app, and AWS Bedrock / SQS / DynamoDB.
   - Deterministic financial runway computation backed by explanatory AI.
-  - GitHub: https://github.com/nishantharkut/PocketBuddy | Demo: https://d3g6cg7q9hn7hi.cloudfront.net/
+  - GitHub: https://github.com/nishantharkut/PocketBuddy
 - **GitLore** (Engineering Knowledge Graph)
   - HackByte 4.0 project converting GitHub PR and commit histories into a searchable decision graph with 35+ Hono / Node.js API endpoints.
   - GitHub: https://github.com/Codealpha07/GitLore | Demo: https://gitlore-weld.vercel.app/
@@ -53,7 +53,7 @@
   - GitHub: https://github.com/nishantharkut/Covid-RARS
 
 ## Open Source Contributions
-- 16 merged pull requests across Kiwix, Learning Unlimited, and the Palisadoes Foundation.
+- 23 merged pull requests across Learning Unlimited, Mifos, Kiwix, the Palisadoes Foundation, JoinMarket NG, and erddapy (IOOS).
 - Repositories include Kiwix JS Windows, Learning Unlimited (Django web platform), and Talawa.
 
 ## Core Technical Skills

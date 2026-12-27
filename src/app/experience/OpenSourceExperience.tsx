@@ -17,6 +17,7 @@ export default function OpenSourceExperience({ contributions }: OpenSourceExperi
 
   return (
     <section
+      id="open-source"
       data-section="open-source"
       className="relative z-10 border-y px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
       style={{ borderColor: "var(--color-border)", backgroundColor: "var(--color-surface)" }}
@@ -24,15 +25,12 @@ export default function OpenSourceExperience({ contributions }: OpenSourceExperi
       <div className="mx-auto max-w-6xl">
         <header className="grid gap-5 border-b pb-8 md:grid-cols-[minmax(0,1fr)_minmax(18rem,0.65fr)] md:items-end md:gap-12" style={{ borderColor: "var(--color-border)" }}>
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase" style={{ color: "var(--color-accent)" }}>
-              Open source
-            </p>
             <h2 className="text-3xl font-semibold sm:text-4xl" style={{ color: "var(--color-text)" }}>
-              Upstream contributions
+              Open source
             </h2>
           </div>
           <p className="text-sm leading-7 sm:text-base" style={{ color: "var(--color-text-secondary)" }}>
-            {mergedPullRequests} merged pull requests across Learning Unlimited, Kiwix, and the Palisadoes Foundation.
+            {mergedPullRequests} merged pull requests across {contributions.length} open-source organizations.
           </p>
         </header>
 

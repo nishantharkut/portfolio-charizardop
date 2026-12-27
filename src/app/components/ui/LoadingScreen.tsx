@@ -3,6 +3,9 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 
+// The clip runs 7.4s. At this speed all three shots still play, in about 3s.
+const INTRO_SPEED = 2.5;
+
 interface RetroDragonLoaderProps {
   type: "starter" | "casual";
   onComplete: () => void;
@@ -60,10 +63,10 @@ export default function RetroDragonLoader({
     callCompleteOnce();
   }, [callCompleteOnce]);
 
-  // Allow skipping after 1.0s of playback via button or Escape key
+  // Allow skipping after 0.4s of playback via button or Escape key
   useEffect(() => {
     if (!show) return;
-    const timer = setTimeout(() => setCanSkip(true), 1000);
+    const timer = setTimeout(() => setCanSkip(true), 400);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         handleSkip();
@@ -89,6 +92,8 @@ export default function RetroDragonLoader({
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
+    video.defaultPlaybackRate = INTRO_SPEED;
+    video.playbackRate = INTRO_SPEED;
 
     const playPromise = video.play();
     if (playPromise !== undefined) {
@@ -147,7 +152,7 @@ export default function RetroDragonLoader({
       return;
     }
 
-    const maxWait = fallbackTimeoutMs || (type === "starter" && !isReturningVisitor ? 8000 : 1500);
+    const maxWait = fallbackTimeoutMs || (type === "starter" && !isReturningVisitor ? 4000 : 1500);
     const timer = setTimeout(() => {
       setProgress(100);
       callCompleteOnce();
@@ -178,7 +183,7 @@ export default function RetroDragonLoader({
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
+      transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
       style={{
         position: "fixed",
         inset: 0,

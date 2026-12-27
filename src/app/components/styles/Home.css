@@ -1,0 +1,526 @@
+/* Homepage sections: trainer card, keyboard and postcard */
+
+.section-lead {
+  max-width: 66ch;
+  margin-bottom: 40px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+/* ---------- Trainer card ---------- */
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.about-copy {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.about-copy a {
+  margin-top: 8px;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-surface-elevated);
+}
+
+.trainer {
+  --turn: 9deg;
+  --nod: 9deg;
+}
+
+.trainer-face {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  background: radial-gradient(110% 110% at 90% 0%, #6b2c0d, #28120a 62%);
+}
+
+.trainer-face > :not(.card-foil, .card-glare, .trainer-charizard) {
+  position: relative;
+}
+
+.trainer-face .card-glare {
+  pointer-events: none;
+}
+
+.trainer-charizard {
+  position: absolute;
+  top: -6%;
+  right: -9%;
+  width: 62%;
+  aspect-ratio: 1223 / 959;
+  background: #ff9a4d;
+  opacity: 0.2;
+  -webkit-mask: url('/images/evolution/charizard.webp') center / contain no-repeat;
+  mask: url('/images/evolution/charizard.webp') center / contain no-repeat;
+}
+
+.trainer-photo {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #f0a267;
+  border-radius: 10px;
+}
+
+.trainer-photo img {
+  object-fit: cover;
+}
+
+.trainer-info h3 {
+  margin-bottom: 14px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.trainer-info dl {
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.trainer-info dl > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.trainer-info dt {
+  color: #ffb27a;
+}
+
+.trainer-pins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.36);
+  border-radius: 10px;
+}
+
+.trainer-pins .pin {
+  width: 46px;
+  margin: 0;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+.trainer-pins > span:last-child {
+  margin-left: auto;
+  text-decoration: underline;
+  text-decoration-color: #ff9a4d;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .trainer-face {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 22px 26px;
+    padding: 26px;
+  }
+  .trainer-photo {
+    aspect-ratio: auto;
+    min-height: 260px;
+  }
+  .trainer-pins {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1080px) {
+  .about-grid {
+    grid-template-columns: minmax(0, 740px) minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+
+/* ---------- Keyboard ---------- */
+
+.keyboard {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.keyboard ul {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys-small {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.keycap {
+  --cap: #fff8ee;
+  --side: #c9b49c;
+  --ink: #2a1a10;
+  display: grid;
+  color: var(--ink);
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.05)) var(--cap);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 8px 0 var(--side),
+    0 14px 14px rgba(0, 0, 0, 0.5);
+  cursor: default;
+  user-select: none;
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.keycap[data-tone='brown'] {
+  --cap: #4b3425;
+  --side: #2b1b11;
+  --ink: #fff1e2;
+}
+
+.keycap[data-tone='ember'] {
+  --cap: #a9531a;
+  --side: #672c08;
+  --ink: #fff;
+}
+
+.keys-main .keycap {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: center;
+  padding: 16px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.keys-main .keycap svg {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  color: #b3571a;
+}
+
+.keys-main strong {
+  font-family: var(--font-sora), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.keys-main .keycap > span {
+  color: #5c4636;
+}
+
+.keys-small .keycap {
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 84px;
+  padding: 8px 2px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.keys-small .keycap svg {
+  width: 28px;
+  height: 28px;
+}
+
+.key-wide {
+  grid-column: span 2;
+}
+
+.keys-small .key-wide .keycap {
+  height: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.keycap:active {
+  transform: translateY(7px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 var(--side),
+    0 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+@media (hover: hover) {
+  .keycap:hover:not(:active) {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.3),
+      0 4px 0 var(--side),
+      0 8px 9px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (min-width: 900px) {
+  .keys-main {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .keys-main .keycap {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    padding: 20px 18px 22px;
+  }
+  .keys-main .keycap svg {
+    grid-row: auto;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+  }
+  .keys-small {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .keys-small .keycap {
+    min-height: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .keyboard[data-played='true'] li {
+    animation: key-wave 0.34s ease-in-out calc(var(--i) * 55ms) 1;
+  }
+}
+
+@keyframes key-wave {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Postcard ---------- */
+
+.postcard {
+  padding: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-accent) 0 18px,
+    #fff8ee 18px 36px,
+    #4b2412 36px 54px,
+    #fff8ee 54px 72px
+  );
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--shadow-neubrutalism);
+}
+
+/* Paper stays paper in dark mode */
+.postcard-paper {
+  display: grid;
+  gap: 28px;
+  padding: clamp(20px, 3.4vw, 44px);
+  color: #2a1a10;
+  background: #fffaf1;
+  border-radius: 5px;
+}
+
+.postcard label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.postcard input,
+.postcard textarea {
+  display: block;
+  width: 100%;
+  font-size: 18px;
+  color: #2a1a10;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+
+.postcard input {
+  height: 40px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #c9a98c;
+}
+
+/* Ruled lines that scroll with the text */
+.postcard textarea {
+  min-height: 280px;
+  padding: 0;
+  line-height: 40px;
+  resize: none;
+  background: repeating-linear-gradient(transparent 0 38px, #e2cbb5 38px 40px) local;
+}
+
+.postcard ::placeholder {
+  color: #806652;
+  opacity: 1;
+}
+
+.postcard input:focus {
+  border-color: #a5561e;
+  box-shadow: 0 2px 0 #a5561e;
+}
+
+.postcard textarea:focus-visible {
+  outline: 2px solid #a5561e;
+  outline-offset: 6px;
+}
+
+.postcard-stamps {
+  display: flex;
+  justify-content: flex-end;
+  height: 136px;
+  margin-bottom: 20px;
+}
+
+.postmark {
+  z-index: 1;
+  width: 220px;
+  height: 110px;
+  margin: 14px -62px 0 0;
+  fill: none;
+  stroke: #4b2412;
+  stroke-width: 2.4;
+  opacity: 0.62;
+  transform: rotate(-7deg);
+}
+
+.postmark text {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  fill: #4b2412;
+  stroke: none;
+}
+
+/* Perforated edge */
+.stamp {
+  flex: none;
+  width: 108px;
+  height: 132px;
+  padding: 10px;
+  background: #fff;
+  filter: drop-shadow(0 2px 3px rgba(60, 25, 5, 0.35));
+  /* Holes on a 12px grid, with a solid middle so only the edge is punched */
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle at 6px 6px, transparent 3.4px, #000 3.9px) -6px -6px / 12px 12px;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle at 6px 6px, transparent 3.4px, #000 3.9px) -6px -6px / 12px 12px;
+}
+
+.stamp > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: linear-gradient(#e58a45, #a94a12);
+}
+
+.stamp > span::after {
+  position: absolute;
+  inset: 6px;
+  content: '';
+  background: #fff4e4;
+  -webkit-mask: url('/images/evolution/charizard.webp') center / contain no-repeat;
+  mask: url('/images/evolution/charizard.webp') center / contain no-repeat;
+}
+
+.postcard-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 8px;
+}
+
+.postcard-send button {
+  padding: 11px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: #a5561e;
+  border-color: #2a1a10;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.postcard-send button:disabled {
+  opacity: 0.6;
+}
+
+.postcard-send p {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1c6b3a;
+}
+
+.postcard-send p[data-state='error'] {
+  color: #b42318;
+}
+
+.contact-links {
+  display: grid;
+  gap: 16px 32px;
+  margin-top: 40px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-underline-offset: 4px;
+}
+
+.contact-links a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+
+.contact-links svg {
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent);
+}
+
+@media (min-width: 800px) {
+  .postcard-paper {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  .postcard-message {
+    padding-right: 44px;
+    border-right: 2px solid #e2cbb5;
+  }
+  .postcard-address {
+    padding-left: 44px;
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keycap {
+    transition: none;
+  }
+}

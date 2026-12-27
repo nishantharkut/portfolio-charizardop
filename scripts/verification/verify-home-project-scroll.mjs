@@ -46,10 +46,10 @@ async function settle(page) {
 async function readDesktopBoundary(page) {
   return page.evaluate(async () => {
     const section = document.querySelector('.projects-section');
-    const lastCard = document.querySelector('.project-box:last-child');
+    const lastCard = document.querySelector('.work-track > :last-child');
     const contact = document.querySelector('#contact');
     const spacer = section?.parentElement;
-    const track = section?.querySelector('.project-flex');
+    const track = section?.querySelector('.work-track');
 
     if (!section || !lastCard || !contact || !track || !spacer?.classList.contains('pin-spacer')) {
       return null;
@@ -102,7 +102,7 @@ try {
   await stabilizeExternalMedia(page);
   await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.projects-section .project-box:last-child');
+  await page.waitForSelector('.projects-section .work-track > :last-child');
   await settle(page);
   await page.waitForFunction(
     () => document.querySelector('.projects-section')?.parentElement?.classList.contains('pin-spacer'),
@@ -138,7 +138,7 @@ try {
   await stabilizeExternalMedia(mobile);
   await mobile.setViewport({ width: mobileWidth, height: mobileHeight, deviceScaleFactor: 1 });
   await mobile.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-  await mobile.waitForSelector('.projects-section .project-flex');
+  await mobile.waitForSelector('.projects-section .work-track');
   await settle(mobile);
 
   await mobile.waitForFunction(
@@ -154,7 +154,7 @@ try {
 
   const mobileState = await mobile.evaluate(() => {
     const section = document.querySelector('.projects-section');
-    const track = document.querySelector('.project-flex');
+    const track = document.querySelector('.work-track');
     const actions = document.querySelector('.navbar-float-actions');
     const buttons = actions ? Array.from(actions.querySelectorAll('.navbar-float-btn')) : [];
     const actionStyle = actions ? getComputedStyle(actions) : null;
@@ -190,8 +190,8 @@ try {
       `Final mobile project panel remained ${Math.round(mobileBoundary.lastRightAtEnd - mobileBoundary.viewportWidth)}px outside the viewport`,
     );
   }
-  if (mobileState.actionsDisplay === 'none' || mobileState.buttonCount !== 2 || !mobileState.buttonsVisible) {
-    throw new Error(`Mobile floating actions are not both visible and tappable: ${JSON.stringify(mobileState)}`);
+  if (mobileState.actionsDisplay === 'none' || mobileState.buttonCount !== 1 || !mobileState.buttonsVisible) {
+    throw new Error(`Mobile floating theme button is not visible and tappable: ${JSON.stringify(mobileState)}`);
   }
 
   console.log(`Homepage project scroll verification passed at ${mobileWidth}x${mobileHeight}`);

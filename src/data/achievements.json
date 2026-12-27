@@ -13,22 +13,24 @@
       "logo": "amazon",
       "sortDate": "2026",
       "badge": "3,000 / 134,421",
-      "impact": ["Chosen among 3,000 students from 134,421 applicants"],
+      "impact": [
+        "Chosen among 3,000 students from 134,421 applicants"
+      ],
       "featured": true
     },
     {
       "id": 2,
-      "title": "16 Merged Open-Source Pull Requests",
+      "title": "23 Merged Open-Source Pull Requests",
       "category": "Open Source",
-      "description": "Contributed upstream fixes to Learning Unlimited, Kiwix, and the Palisadoes Foundation.",
-      "details": "Merged 9 Learning Unlimited pull requests touching 38 files, 5 Kiwix contributions, and 2 maintainer-reviewed Palisadoes changes. The work covered Django upgrades, accessibility, CSRF protection, TypeScript bug fixes, tests, and React refactoring.",
+      "description": "Contributed upstream fixes to six organizations, including Learning Unlimited, Mifos, and Kiwix.",
+      "details": "Merged 9 Learning Unlimited pull requests touching 38 files, 5 Mifos fixes, 5 Kiwix contributions, 2 maintainer-reviewed Palisadoes changes, and 1 each to JoinMarket NG and erddapy. The work covered Django upgrades, accessibility, CSRF protection, TypeScript bug fixes, tests, and React refactoring.",
       "date": "2026",
-      "organization": "Learning Unlimited, Kiwix, Palisadoes Foundation",
+      "organization": "Learning Unlimited, Mifos, Kiwix and others",
       "link": "https://github.com/nishantharkut",
       "image": "/achievements/open-source.png",
       "logo": "github",
       "sortDate": "2026",
-      "badge": "16 merged PRs",
+      "badge": "23 merged PRs",
       "impact": [
         "9 Learning Unlimited pull requests across 38 files",
         "5 Kiwix and 2 Palisadoes pull requests merged upstream"
@@ -44,7 +46,7 @@
       "organization": "IIIT Gwalior",
       "link": "",
       "image": "/achievements/iiitm-sac.png",
-      "logo": "/assets/logos/iiitm.png",
+      "logo": "/assets/logos/sac-sports.svg",
       "sortDate": "2023-11",
       "badge": "Sports Executive",
       "impact": [
@@ -62,7 +64,7 @@
       "organization": "IIIT Gwalior",
       "link": "",
       "image": "/achievements/iiitm-sac.png",
-      "logo": "/assets/logos/iiitm.png",
+      "logo": "/assets/logos/sac-welfare.svg",
       "sortDate": "2024-04",
       "badge": "Joint Secretary",
       "impact": [
@@ -132,7 +134,7 @@
       "organization": "IIIT Gwalior",
       "link": "",
       "image": "/achievements/iiitm-sac.png",
-      "logo": "/assets/logos/iiitm.png",
+      "logo": "/assets/logos/alumni-meet.svg",
       "sortDate": "2023-12",
       "badge": "Representative",
       "impact": [
@@ -183,7 +185,7 @@
       "organization": "IIIT Gwalior",
       "link": "",
       "image": "/achievements/iiitm-sac.png",
-      "logo": "/assets/logos/iiitm.png",
+      "logo": "/assets/logos/hindi-pakhwada.svg",
       "sortDate": "2023-09",
       "badge": "Operations Team Lead",
       "impact": [
@@ -200,7 +202,12 @@
       "credentialId": "UC-4967f38f-8805-4583-8568-a03d1f445d36",
       "credentialUrl": "https://www.udemy.com/certificate/UC-4967f38f-8805-4583-8568-a03d1f445d36/",
       "image": "/certifications/udemy.svg",
-      "skills": ["JavaScript", "React", "Node.js", "MongoDB"]
+      "skills": [
+        "JavaScript",
+        "React",
+        "Node.js",
+        "MongoDB"
+      ]
     },
     {
       "id": 4,
@@ -209,7 +216,14 @@
       "date": "May - Jun 2025",
       "credentialId": "4 course credentials",
       "image": "/certifications/google.svg",
-      "skills": ["Linux", "SQL", "Computer Networks", "Network Security", "Security Risk Management", "Cybersecurity"],
+      "skills": [
+        "Linux",
+        "SQL",
+        "Computer Networks",
+        "Network Security",
+        "Security Risk Management",
+        "Cybersecurity"
+      ],
       "courses": [
         {
           "name": "Tools of the Trade: Linux and SQL",
@@ -244,7 +258,12 @@
       "date": "Aug 2024",
       "credentialId": "66ccecf40ea2cf5db674684a",
       "image": "/certifications/postman.svg",
-      "skills": ["API Testing", "REST APIs", "API Documentation", "HTTP"]
+      "skills": [
+        "API Testing",
+        "REST APIs",
+        "API Documentation",
+        "HTTP"
+      ]
     }
   ],
   "awards": [
@@ -373,7 +392,8 @@
       "position": "Finalist",
       "year": "2025",
       "description": "Reached the final round with the team behind W3nity.",
-      "image": "/awards/hackwithgujarat.png"
+      "image": "/awards/hackwithgujarat.png",
+      "logo": "/assets/logos/hackwithgujarat.svg"
     },
     {
       "id": 5,
@@ -404,7 +424,7 @@
       "year": "2024",
       "description": "Won the UI/UX category at the AASF Winter Project competition.",
       "image": "/awards/winterproject-preview.png",
-      "logo": "/assets/logos/iiitm.png",
+      "logo": "/assets/logos/aasf-winter.svg",
       "sortDate": "2024"
     },
     {
@@ -415,7 +435,7 @@
       "year": "2024",
       "description": "Won the graphic-design category at Aakriti 2024.",
       "image": "/awards/aakriti-preview.png",
-      "logo": "/assets/logos/iiitm.png",
+      "logo": "/assets/logos/aakriti.svg",
       "sortDate": "2024"
     }
   ]

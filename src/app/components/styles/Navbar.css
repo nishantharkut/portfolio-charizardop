@@ -1,28 +1,31 @@
 /* Navbar: [logo] nishant.tech   Let's Connect   ABOUT WORK CONTACT */
 /* Clean design with proper logo integration */
 
-/* Gradient separation between navbar and content — works in light and dark */
+/* Frosted strip behind the navbar. Clear at the top of the page, solid enough to read over once scrolled */
 .navbar-fade {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 100px;
-  background: linear-gradient(
-    180deg,
-    var(--color-bg-start) 0%,
-    transparent 100%
-  );
+  height: 57px;
   pointer-events: none;
   z-index: 9996;
+  opacity: 0;
+  background: color-mix(in srgb, var(--color-bg-start) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--color-border);
+  transition: opacity 0.25s ease;
 }
 
-.light .navbar-fade {
-  background: linear-gradient(
-    180deg,
-    var(--color-bg-start) 0%,
-    transparent 100%
-  );
+.navbar-fade[data-scrolled='true'] {
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .navbar-fade {
+    height: 73px;
+  }
 }
 
 .navbar {
@@ -74,11 +77,6 @@
   }
 }
 
-@media (min-width: 1200px) {
-  .navbar {
-    padding: 28px 0;
-  }
-}
 
 /* Mobile: logo + hamburger — visible only below 1024px; bar must be clearly visible */
 .navbar-mobile {
@@ -109,11 +107,6 @@
   color: var(--color-text);
 }
 
-@media (min-width: 640px) {
-  .navbar {
-    padding: 24px 0;
-  }
-}
 
 @media (min-width: 1024px) {
   .navbar-mobile {
@@ -576,4 +569,16 @@
 .navbar-float-icon {
   width: 20px;
   height: 20px;
+}
+
+/* One compact bar height on desktop, matching the frosted strip */
+@media (min-width: 1024px) {
+  .navbar.navbar-desktop {
+    height: 72px;
+    padding: 0;
+  }
+  .navbar-desktop .navbar-logo-desktop {
+    width: 42px;
+    height: 42px;
+  }
 }

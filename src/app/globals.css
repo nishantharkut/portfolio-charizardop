@@ -16,6 +16,7 @@
   --color-accent-hover: #b86326;
   --color-accent-light: #dc8f52;
   --color-accent-dark: #a5561e;
+  --color-accent-text: #a5561e;
   --color-accent-gradient: linear-gradient(135deg, #c96f2e 0%, #b86326 35%, #a5561e 70%, #dc8f52 100%);
   --color-accent-transparent: rgba(201, 111, 46, 0.28);
   --color-accent-glow: rgba(201, 111, 46, 0.2);
@@ -258,18 +259,11 @@ h6 {
   font-family: var(--font-sora), system-ui, sans-serif;
 }
 
-/* GPU acceleration for frequently animated elements */
-.bento-card,
-.project-box,
-.glass,
-.glass-card,
-.animate-scroll,
-[class*="transform"],
-[class*="transition"] {
-  transform: translateZ(0);
+/* Only continuously moving elements get their own GPU layer. Promoting every element
+   with a transition used hundreds of layers and made scrolling stutter. */
+.animate-scroll {
   will-change: transform;
   backface-visibility: hidden;
-  perspective: 1000px;
 }
 
 /* Light Mode - Warm cream/orange tones inspired by Charizard's belly */
@@ -287,6 +281,7 @@ h6 {
   --color-accent-hover: #b86326;
   --color-accent-light: #dc8f52;
   --color-accent-dark: #a5561e;
+  --color-accent-text: #a5561e;
   --color-accent-gradient: linear-gradient(135deg, #c96f2e 0%, #b86326 35%, #a5561e 70%, #dc8f52 100%);
   --color-accent-transparent: rgba(201, 111, 46, 0.28);
   --color-accent-glow: rgba(201, 111, 46, 0.2);
@@ -396,6 +391,7 @@ h6 {
   --color-accent-hover: #d16d2c;
   --color-accent-light: #ed9a5c;
   --color-accent-dark: #b85f28;
+  --color-accent-text: #ed9a5c;
   --color-accent-gradient: linear-gradient(135deg, #e07a38 0%, #d16d2c 35%, #b85f28 70%, #ed9a5c 100%);
   --color-accent-transparent: rgba(224, 122, 56, 0.35);
   --color-accent-glow: rgba(224, 122, 56, 0.22);
@@ -565,26 +561,73 @@ html::-webkit-scrollbar,
   height: 0;
 }
 
-/* Top scroll bar — reading progress at top of viewport */
+/* Top scroll bar — reading progress, drawn as an ember burning along the top edge */
 .top-scroll-bar {
+  --progress: 0;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 2px;
   z-index: 99999;
-  background: rgba(0, 0, 0, 0.06);
   pointer-events: none;
-}
-.light .top-scroll-bar {
-  background: rgba(0, 0, 0, 0.08);
 }
 .top-scroll-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
-  border-radius: 0 2px 2px 0;
-  transition: width 0.08s ease-out;
-  box-shadow: 0 0 12px var(--color-accent-glow);
+  background: linear-gradient(90deg, var(--color-accent-dark), var(--color-accent) 70%, var(--color-accent-light));
+  transform: scaleX(var(--progress));
+  transform-origin: 0 50%;
+}
+.top-scroll-bar-track {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--progress) * 100%));
+}
+.top-scroll-bar-ember {
+  position: absolute;
+  top: -2px;
+  left: -5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd9a8;
+  box-shadow: 0 0 6px 2px var(--color-accent-light), 0 0 18px 5px var(--color-accent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.top-scroll-bar[data-lit='true'] .top-scroll-bar-ember {
+  opacity: 1;
+}
+
+/* Hero still image — stands in for the 3D model until it is ready */
+/* The 3D camera scales with height, so the still does too and the swap lines up */
+.hero-poster {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  transform: translateX(-50%);
+  transition: opacity 0.5s ease;
+}
+.hero-poster[data-hidden='true'] {
+  opacity: 0;
+}
+
+/* Lenis smooth scrolling (desktop pointer devices only) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 /* Safe area support for modern devices */

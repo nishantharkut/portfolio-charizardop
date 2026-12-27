@@ -9,6 +9,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { LoadingProvider } from "./contexts/LoadingContext";
 import LoadingWrapper from "./components/ui/LoadingWrapper";
 import TopScrollBar from "./components/ui/TopScrollBar";
+import SmoothScroll from "./components/ui/SmoothScroll";
 import ServiceWorkerCleanup from "./components/ServiceWorkerCleanup";
 
 const geistSans = Geist({
@@ -111,7 +112,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Nishant Harkut | Software Engineer | IIIT Gwalior',
-    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and Full-Time 2028 roles (Jan-July 2028). 1 year production experience at QuickIntell in Python, Go, AWS, and TypeScript.',
+    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and full-time roles from January 2028. 1 year production experience at QuickIntell in Python, Go, AWS, and TypeScript.',
     url: 'https://www.nishantharkut.tech',
     siteName: 'nishant.tech',
     images: [
@@ -124,7 +125,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Nishant Harkut | Software Engineer | IIIT Gwalior',
-    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and Full-Time 2028 roles (Jan-July 2028). 1 year production experience at QuickIntell in Python, Go, AWS, and TypeScript.',
+    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and full-time roles from January 2028. 1 year production experience at QuickIntell in Python, Go, AWS, and TypeScript.',
     images: [twitterImage],
     creator: '@HarkutNishant',
   },
@@ -224,7 +225,7 @@ export default function RootLayout({
       "mainEntity": {
         "@id": "https://www.nishantharkut.tech/#person"
       },
-      "description": "Official portfolio of Nishant Harkut, an IT student at IIIT Gwalior based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and Full-Time 2028 positions (Jan-July 2028). Experienced in Python, Go, AWS, and applied ML."
+      "description": "Official portfolio of Nishant Harkut, an IT student at IIIT Gwalior based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and full-time positions from January 2028. Experienced in Python, Go, AWS, and applied ML."
     },
     {
       "@type": "WebSite",
@@ -360,7 +361,7 @@ export default function RootLayout({
         "Healthcare Technology",
         "Competitive Programming"
       ],
-      "description": "Nishant Harkut is an Information Technology student at IIIT Gwalior (based in Surat, Gujarat) and Software Engineer with 1 year of production experience at QuickIntell, 16 merged open-source PRs, and applied ML research. Seeking Summer 2027 Software Engineering Internships and Full-Time 2028 positions (Jan-July 2028)."
+      "description": "Nishant Harkut is an Information Technology student at IIIT Gwalior (based in Surat, Gujarat) and Software Engineer with 1 year of production experience at QuickIntell, 23 merged open-source PRs, and applied ML research. Seeking Summer 2027 Software Engineering Internships and full-time positions from January 2028."
     },
     {
       "@type": "FAQPage",
@@ -430,6 +431,7 @@ export default function RootLayout({
           <PerformanceProvider>
             <ThemeProvider>
               <TopScrollBar />
+              <SmoothScroll />
               <LoadingProvider>
                 <LoadingWrapper>
                   {children}

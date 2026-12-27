@@ -25,6 +25,8 @@ export interface Project {
   fullDescription: string;
   techStack: string[];
   implementation: string[];
+  /** Two short facts shown beside the project on the homepage */
+  proof?: { value: string; label: string }[];
   liveLink?: string;
   githubLink?: string;
   image: string;

@@ -20,7 +20,7 @@ export default function CharizardModel({ scale = 1.2, position = [0, 0, 0], onLo
   let animations: THREE.AnimationClip[] = [];
   
   try {
-    const gltf = useGLTF('/models/charizard.glb');
+    const gltf = useGLTF('/models/charizard-web.glb');
     scene = gltf.scene;
     animations = gltf.animations || [];
   } catch (error) {
@@ -144,4 +144,4 @@ export default function CharizardModel({ scale = 1.2, position = [0, 0, 0], onLo
   );
 }
 
-useGLTF.preload('/models/charizard.glb');
+useGLTF.preload('/models/charizard-web.glb');

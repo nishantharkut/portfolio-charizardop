@@ -284,14 +284,14 @@ export default function ExperienceTimeline({ items }: ExperienceTimelineProps) {
                   </p>
 
                   <div className="mt-6 border-t pt-4" style={{ borderColor: "var(--color-border-light)" }}>
-                    <p className="text-xs font-semibold uppercase" style={{ color: "var(--color-text-muted)" }}>
+                    <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
                       Technologies
                     </p>
                     <TechnologyLogos technologies={item.technologies} />
                   </div>
 
                   <div className="mt-7">
-                    <p className="text-xs font-semibold uppercase" style={{ color: "var(--color-text-muted)" }}>
+                    <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
                       Selected work
                     </p>
                     <ul className="mt-3 space-y-3">

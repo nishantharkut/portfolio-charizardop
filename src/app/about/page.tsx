@@ -3,7 +3,7 @@ import AboutClient from './AboutClient';
 
 export const metadata: Metadata = {
   title: 'About | Nishant Harkut | Software Engineer & IIIT Gwalior Student',
-  description: 'Background, education, and skills of Nishant Harkut: IT student at IIIT Gwalior based in Surat, Gujarat. Software Engineer with 1 year production experience at QuickIntell, open-source contributor, and TinyML researcher. Seeking Summer 2027 internships and Full-Time 2028 roles (Jan-July 2028).',
+  description: 'Background, education, and skills of Nishant Harkut: IT student at IIIT Gwalior based in Surat, Gujarat. Software Engineer with 1 year production experience at QuickIntell, open-source contributor, and TinyML researcher. Seeking Summer 2027 internships and full-time roles from January 2028.',
   keywords: [
     'About Nishant Harkut',
     'Nishant Harkut IIIT Gwalior',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'About Nishant Harkut | Software Engineer & IIIT Gwalior Student',
-    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and Full-Time 2028 roles (Jan-July 2028). 1 year production engineering experience at QuickIntell.',
+    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and full-time roles from January 2028. 1 year production engineering experience at QuickIntell.',
     url: 'https://www.nishantharkut.tech/about',
     images: [
       {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'About Nishant Harkut | Software Engineer & IIIT Gwalior Student',
-    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and Full-Time 2028 roles (Jan-July 2028). 1 year production engineering experience at QuickIntell.',
+    description: 'IT student at IIIT Gwalior, based in Surat, Gujarat. Seeking Summer 2027 Software Engineering Internships and full-time roles from January 2028. 1 year production engineering experience at QuickIntell.',
     images: ['/og-image.jpg'],
   },
   alternates: {

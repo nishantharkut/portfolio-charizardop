@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
-import { Environment, PerspectiveCamera, OrbitControls, ContactShadows, useGLTF, useAnimations, AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
+import { Environment, PerspectiveCamera, OrbitControls, useGLTF, useAnimations, AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import ScrollVelocity from '../ui/ScrollVelocity';
 import ErrorBoundary from '../../../components/ErrorBoundary';
@@ -101,9 +101,13 @@ function PerformanceController({ onPerformanceChange }: { onPerformanceChange: (
 }
 
 // Optimized Charizard Model Component with LOD and Performance Features
-function CharizardModel({ capabilities, performanceSettings, onError, onModelLoaded }: {
+function CharizardModel({ capabilities, performanceSettings, skipEntrance = false, holdEntrance = false, onError, onModelLoaded }: {
   capabilities: any,
   performanceSettings: any,
+  /** Start in the final pose, so the model takes over from the still image without jumping */
+  skipEntrance?: boolean,
+  /** Wait for the intro to clear before flying in, so the entrance is actually seen */
+  holdEntrance?: boolean,
   onError?: () => void,
   onModelLoaded?: () => void
 }) {
@@ -111,14 +115,17 @@ function CharizardModel({ capabilities, performanceSettings, onError, onModelLoa
   const [modelError, setModelError] = useState(false);
 
   // Always call useGLTF - let ErrorBoundary handle loading errors
-  const gltf = useGLTF('/models/charizard.glb');
+  const gltf = useGLTF('/models/charizard-web.glb');
   const { scene, animations } = gltf;
 
   // Always call these hooks regardless of error state
   const { actions, names } = useAnimations(animations || [], group);
   const [fitted, setFitted] = useState(false);
-  const [idleTime, setIdleTime] = useState(0);
-  const [hasEntered, setHasEntered] = useState(false);
+  // Per-frame values live in refs: setting state here would re-render React 60+ times a second
+  const idleTime = useRef(0);
+  const hasEntered = useRef(false);
+  const pointer = useRef({ x: 0, y: 0, moved: false });
+  const startInPlace = useRef(skipEntrance);
   const [modelReady, setModelReady] = useState(false);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const { gl, size, viewport, camera } = useThree();
@@ -130,9 +137,8 @@ function CharizardModel({ capabilities, performanceSettings, onError, onModelLoa
   useEffect(() => {
     if (scene) {
       setFitted(false);
-      setHasEntered(false);
-      setIdleTime(0);
-      frameSkip.current = 0;
+      hasEntered.current = false;
+      idleTime.current = 0;
 
       if (process.env.NODE_ENV === 'development') {
         console.log('Scene loaded - preparing for deterministic setup');
@@ -228,11 +234,15 @@ function CharizardModel({ capabilities, performanceSettings, onError, onModelLoa
     };
   }, [actions, selectedAnimation]);
 
-  // Throttled frame updates for low-end devices
-  const frameSkip = useRef(0);
-  const shouldUpdateFrame = useCallback(() => {
-    // Always update frames for maximum animation speed
-    return true;
+  // The canvas ignores pointer events so the page stays clickable; follow the cursor from the window instead
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+      pointer.current.moved = true;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
   // Immediate setup when model is ready - no frame delays
@@ -248,8 +258,14 @@ function CharizardModel({ capabilities, performanceSettings, onError, onModelLoa
 
       // Apply immediately - no delays, no conditions
       group.current.scale.setScalar(SCALE);
-      group.current.position.set(START_POSITION.x, START_POSITION.y, START_POSITION.z);
-      group.current.rotation.set(0, -0.2, 0);
+      if (startInPlace.current) {
+        group.current.position.set(0, -1.3, 0);
+        group.current.rotation.set(0, 0, 0);
+        hasEntered.current = true;
+      } else {
+        group.current.position.set(START_POSITION.x, START_POSITION.y, START_POSITION.z);
+        group.current.rotation.set(0, -0.2, 0);
+      }
 
       setFitted(true);
       if (process.env.NODE_ENV === 'development') {
@@ -258,74 +274,53 @@ function CharizardModel({ capabilities, performanceSettings, onError, onModelLoa
     }
   }, [scene, modelReady, fitted]);
 
-  useFrame((state) => {
-    if (!group.current || !shouldUpdateFrame() || !scene || !modelReady) return;
+  useFrame((state, rawDelta) => {
+    if (!group.current || !scene || !modelReady || !fitted) return;
 
+    // Cap the step so returning to the tab or scrolling back up never causes a jump
+    const delta = Math.min(rawDelta, 0.05);
+    const { damp } = THREE.MathUtils;
+    const model = group.current;
+    const BASE_Y = -1.3;
 
-    // Entrance animation with fixed constants
-    if (fitted && !hasEntered) {
-      // Use exact same constants as setup - CENTERED, shifted down 5%
-      const TARGET = { x: 0, y: -1.3, z: 0 };
-      const TARGET_ROT = 0;
-
-      // Fast, consistent lerp
-      const lerp = 0.06;
-      group.current.position.x = THREE.MathUtils.lerp(group.current.position.x, TARGET.x, lerp);
-      group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, TARGET.y, lerp);
-      group.current.position.z = THREE.MathUtils.lerp(group.current.position.z, TARGET.z, lerp);
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, TARGET_ROT, lerp);
-
-      // Simple distance check
-      const dist = group.current.position.distanceTo(new THREE.Vector3(TARGET.x, TARGET.y, TARGET.z));
-      if (dist < 0.1) {
-        // Snap to exact position
-        group.current.position.set(TARGET.x, TARGET.y, TARGET.z);
-        group.current.rotation.y = TARGET_ROT;
-        setHasEntered(true);
-        if (process.env.NODE_ENV === 'development') {
-          console.log(`Entrance complete - Fixed at: [${TARGET.x}, ${TARGET.y}, ${TARGET.z}]`);
-        }
+    // Entrance: fly in from the distance. damp() keeps the speed equal on 60, 120 and 144 Hz screens
+    if (!hasEntered.current) {
+      if (holdEntrance) return;
+      model.position.x = damp(model.position.x, 0, 3.7, delta);
+      model.position.y = damp(model.position.y, BASE_Y, 3.7, delta);
+      model.position.z = damp(model.position.z, 0, 3.7, delta);
+      model.rotation.y = damp(model.rotation.y, 0, 3.7, delta);
+      if (Math.hypot(model.position.x, model.position.y - BASE_Y, model.position.z) < 0.1) {
+        hasEntered.current = true;
       }
+      return;
     }
 
-    // Idle animations after entrance (optimized for performance)
-    if (hasEntered) {
-      // Reduce mouse interaction sensitivity on low-end devices
-      const mouseThreshold = capabilities.isLowEnd ? 0.05 : 0.02;
-      const mouseInfluence = Math.abs(state.pointer.x) + Math.abs(state.pointer.y);
-
-      if (mouseInfluence > mouseThreshold) {
-        setIdleTime(0);
-        const rotationSpeed = capabilities.isLowEnd ? 0.06 : 0.10; // Increased rotation speed
-        group.current.rotation.y = THREE.MathUtils.lerp(
-          group.current.rotation.y,
-          0.3 + (state.pointer.x * 0.3), // Increased rotation range
-          rotationSpeed
-        );
-      } else {
-        setIdleTime(prev => prev + state.clock.getDelta());
-        if (idleTime > 2) { // Reduced idle time before auto-rotation
-          // Gentle oscillation instead of continuous rotation
-          const oscillationSpeed = capabilities.isLowEnd ? 0.5 : 0.8;
-          const oscillationAmount = 0.3; // How far it oscillates from center
-          const targetRotation = Math.sin(state.clock.elapsedTime * oscillationSpeed) * oscillationAmount;
-          group.current.rotation.y = THREE.MathUtils.lerp(
-            group.current.rotation.y,
-            targetRotation,
-            0.02
-          );
-        }
-      }
-
-      // Gentle floating with exact base position
-      const floatAmplitude = capabilities.isLowEnd ? 0.04 : 0.08; // Reduced amplitude
-      const floatSpeed = 1.2; // Fixed speed
-
-      // Use exact same Y as target position
-      const BASE_Y = -1.3;
-
-      group.current.position.y = BASE_Y + Math.sin(state.clock.elapsedTime * floatSpeed) * floatAmplitude;
+    if (pointer.current.moved) {
+      pointer.current.moved = false;
+      idleTime.current = 0;
+    } else {
+      idleTime.current += delta;
     }
+
+    if (idleTime.current > 2) {
+      // Gentle oscillation when the cursor is still
+      const speed = capabilities.isLowEnd ? 0.5 : 0.8;
+      model.rotation.y = damp(model.rotation.y, Math.sin(state.clock.elapsedTime * speed) * 0.3, 1.2, delta);
+      model.rotation.x = damp(model.rotation.x, 0, 1.2, delta);
+    } else {
+      // Turn towards the cursor
+      model.rotation.y = damp(model.rotation.y, pointer.current.x * 0.4, 4, delta);
+      model.rotation.x = damp(model.rotation.x, pointer.current.y * 0.08, 4, delta);
+    }
+
+    const floatAmplitude = capabilities.isLowEnd ? 0.04 : 0.08;
+    model.position.y = damp(
+      model.position.y,
+      BASE_Y + Math.sin(state.clock.elapsedTime * 1.2) * floatAmplitude,
+      6,
+      delta
+    );
   });
 
   // Remove the safety check interval to prevent re-fitting and zoom inconsistency
@@ -350,7 +345,7 @@ function CharizardFallback({ className = '' }: { className?: string }) {
       initial={{ opacity: 0, scale: 0.9, y: 12 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 1.0, ease: "easeOut" }}
-      src="/videos/Charizard_Flying.gif"
+      src="/videos/charizard-flying.webp"
       alt="Charizard Flying"
       className={`w-full h-full object-contain ${className}`}
       style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
@@ -376,7 +371,7 @@ export default function Hero() {
   useModelPreloading();
 
   // Loading context — signals the global loader when Charizard is ready
-  const { setModelLoaded: signalModelReady } = useLoading();
+  const { setModelLoaded: signalModelReady, isInitialLoading } = useLoading();
 
   const [performanceSettings, setPerformanceSettings] = useState({
     shadows: false, // Default to false for SSR
@@ -392,8 +387,14 @@ export default function Hero() {
   const MAX_CANVAS_RETRIES = 2;
 
   const [modelLoaded, setModelLoaded] = useState(false);
+  // True when the visitor saw the still image because the model was not ready when the intro ended
+  const [posterSeen, setPosterSeen] = useState(false);
   const [canvasContainerReady, setCanvasContainerReady] = useState(false);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isInitialLoading && !modelLoaded) setPosterSeen(true);
+  }, [isInitialLoading, modelLoaded]);
 
   // Cleanup retry timer on unmount
   useEffect(() => {
@@ -622,7 +623,7 @@ export default function Hero() {
               style={{ pointerEvents: 'none', touchAction: 'none' }}
               onWheel={(e) => e.preventDefault()}
               onScroll={(e) => e.preventDefault()}
-              frameloop="always" // Always animate for maximum speed
+              frameloop={isIntersecting ? 'always' : 'never'} // Stop drawing once the hero is scrolled away
               onCreated={({ gl }) => {
                 // Handle WebGL context loss
                 const canvas = gl.domElement;
@@ -669,6 +670,8 @@ export default function Hero() {
 
               {shouldLoadModel && isModelVisible && (
                 <CharizardModel
+                  skipEntrance={posterSeen}
+                  holdEntrance={isInitialLoading}
                   capabilities={capabilities}
                   performanceSettings={performanceSettings}
                   onError={() => handleCanvasError(new Error('Model load error'))}
@@ -676,16 +679,6 @@ export default function Hero() {
                     setModelLoaded(true);
                     signalModelReady(true); // ← dismiss global loader
                   }}
-                />
-              )}
-
-              {!capabilities.isLowEnd && (
-                <ContactShadows
-                  position={[3, -3, 0]}
-                  opacity={0.1}
-                  blur={2}
-                  scale={6}
-                  far={10}
                 />
               )}
 
@@ -729,6 +722,16 @@ export default function Hero() {
             </div>
           </div>
         ) : null}
+        {/* Still image shown until the 3D model is ready, so the hero is never empty */}
+        <img
+          src="/images/charizard-hero.webp"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="hero-poster"
+          data-hidden={modelLoaded || hasCanvasError || forceFallback}
+        />
+
         {/* Ambient glow behind model - centered */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 opacity-30 [mask-image:radial-gradient(circle,black,transparent_70%)] bg-[radial-gradient(circle,rgba(255,140,40,0.4),transparent_60%)]" />
       </div>
@@ -750,7 +753,7 @@ export default function Hero() {
               </h1>
 
               {/* Tagline */}
-              <p className="text-xs sm:text-sm md:text-base leading-relaxed mb-2 font-light max-w-xl px-4" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="text-sm md:text-lg leading-relaxed mb-3 max-w-xl px-4" style={{ color: 'var(--color-text-secondary)' }}>
                 {heroData.tagline}
               </p>
 

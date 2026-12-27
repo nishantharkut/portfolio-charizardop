@@ -66,7 +66,7 @@ import {
   SiIntel,
 } from "react-icons/si";
 import { FaJava } from "react-icons/fa";
-import { TbBrain } from "react-icons/tb";
+import { TbBrain, TbSql } from "react-icons/tb";
 import LogoLoop from "./LogoLoop";
 import Logo from "./Logo";
 
@@ -114,12 +114,12 @@ const AboutMeContent: React.FC = () => {
     <div className="h-full p-4 flex flex-col relative">
       {/* Header with avatar */}
       <div className="flex items-center gap-3 mb-3">
-        <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 flex items-center justify-center shadow-lg overflow-hidden">
+        <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-dark)] flex items-center justify-center shadow-lg overflow-hidden">
           <Logo width={40} height={40} className="w-full h-full object-contain p-1" />
         </div>
         <div className="flex-1">
-          <h3 className="text-sm md:text-base font-bold group-hover:text-orange-400 transition-colors" style={{ color: 'var(--color-text)' }}>Nishant Harkut</h3>
-          <p className="text-xs text-orange-400 font-medium">{aboutData.hero.badge}</p>
+          <h3 className="text-sm md:text-base font-bold transition-colors" style={{ color: 'var(--color-text)' }}>Nishant Harkut</h3>
+          <p className="text-xs font-medium text-[var(--color-accent-text)]">{aboutData.hero.badge}</p>
         </div>
       </div>
 
@@ -138,13 +138,13 @@ const AboutMeContent: React.FC = () => {
         {stats.map((stat, index) => (
           <div 
             key={index} 
-            className="text-center p-1 md:p-2 rounded-lg hover:bg-orange-500/10 transition-all duration-300 hover:scale-105 cursor-pointer group/stat border"
+            className="text-center p-1 md:p-2 rounded-lg hover:bg-[var(--color-surface-hover)] transition-all duration-300 hover:scale-105 cursor-pointer group/stat border"
             style={{ 
               backgroundColor: 'var(--color-glass-bg)',
               borderColor: 'var(--color-border)'
             }}
           >
-            <div className="text-sm md:text-lg font-bold text-orange-400 group-hover/stat:text-orange-300">{stat.number}</div>
+            <div className="text-sm md:text-lg font-bold text-[var(--color-accent-text)]">{stat.number}</div>
             <div className="text-xs group-hover/stat:opacity-90" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</div>
           </div>
         ))}
@@ -298,13 +298,13 @@ const AchievementsContent: React.FC = () => {
     <div className="flex flex-col h-full">
       <div className="flex-1 mb-3">
         <div className="p-2 rounded border h-full" style={{ backgroundColor: 'var(--color-glass-bg)', borderColor: 'var(--color-border)' }}>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-sm">{currentAchievement.badge}</span>
-            <h4 className="text-xs font-semibold truncate" style={{ color: 'var(--color-text)' }}>{currentAchievement.title}</h4>
+          <div className="mb-2">
+            <span className="block text-xs font-medium text-[var(--color-accent-text)]">{currentAchievement.badge}</span>
+            <h4 className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>{currentAchievement.title}</h4>
           </div>
           <p className="text-xs mb-2 line-clamp-2" style={{ color: 'var(--color-text-secondary)' }}>{currentAchievement.description}</p>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-orange-300">{currentAchievement.date}</span>
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{currentAchievement.date}</span>
             <span className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>{currentAchievement.organization}</span>
           </div>
         </div>
@@ -378,7 +378,7 @@ const ExperienceContent: React.FC = () => {
       <div className="flex-1 mb-3">
         <div className="p-2 rounded border h-full" style={{ backgroundColor: 'var(--color-glass-bg)', borderColor: 'var(--color-border)' }}>
           <h4 className="text-xs font-semibold mb-1 truncate" style={{ color: 'var(--color-text)' }}>{currentExperience.position}</h4>
-          <p className="text-xs text-orange-300 mb-2 truncate">{currentExperience.company} • {currentExperience.duration}</p>
+          <p className="text-xs text-[var(--color-accent-text)] mb-2 truncate">{currentExperience.company} • {currentExperience.duration}</p>
           <p className="text-xs mb-2 line-clamp-2" style={{ color: 'var(--color-text-secondary)' }}>{currentExperience.description}</p>
           <div className="flex flex-wrap gap-1">
             {currentExperience.technologies.slice(0, 3).map((tech, i) => (
@@ -453,7 +453,7 @@ const techSkillsData = {
     { icon: <SiTypescript className="w-6 h-6" />, name: "TypeScript", originalColor: "#3178C6" },
     { icon: <SiJavascript className="w-6 h-6" />, name: "JavaScript", originalColor: "#F7DF1E" },
     { icon: <SiCplusplus className="w-6 h-6" />, name: "C/C++", originalColor: "#00599C" },
-    { icon: <SiMysql className="w-6 h-6" />, name: "SQL", originalColor: "#4479A1" },
+    { icon: <TbSql className="w-6 h-6" />, name: "SQL", originalColor: "#4479A1" },
     { icon: <SiKotlin className="w-6 h-6" />, name: "Kotlin", originalColor: "#7F52FF" },
     { icon: <FaJava className="w-6 h-6" />, name: "Java", originalColor: "#007396" },
     { icon: <SiGnubash className="w-6 h-6" />, name: "Bash", originalColor: "#4EAA25" },

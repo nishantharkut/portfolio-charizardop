@@ -13,7 +13,11 @@
         "Sent mobile events through API Gateway, Lambda, SQS, a dead-letter queue, and DynamoDB so retries remain traceable and duplicate transactions are rejected",
         "Maintained 166 passing Python tests across payments, statement imports, privacy controls, forecasting, and shared purchases"
       ],
-      "liveLink": "https://d3g6cg7q9hn7hi.cloudfront.net/",
+      "proof": [
+        { "value": "Top 25", "label": "HackOn with Amazon 6.0, from 70,261 registrations" },
+        { "value": "166", "label": "Python tests passing" }
+      ],
+      "liveLink": "",
       "githubLink": "https://github.com/nishantharkut/PocketBuddy",
       "image": "/images/pocketbuddy-preview.png",
       "featured": true
@@ -31,9 +35,13 @@
         "Protected routes with API-key and signed-cookie authentication and validated request bodies with Zod",
         "Fell back from Atlas Vector Search to in-memory cosine, text, and regex search when indexes or embeddings were unavailable"
       ],
+      "proof": [
+        { "value": "35+", "label": "backend endpoints" },
+        { "value": "Finalist", "label": "HackByte 4.0, team of four" }
+      ],
       "liveLink": "https://gitlore-weld.vercel.app/",
       "githubLink": "https://github.com/Codealpha07/GitLore",
-      "image": "/images/gitlore-preview.png",
+      "image": "/images/gitlore-hero.webp",
       "featured": true
     },
     {
@@ -41,7 +49,7 @@
       "title": "TinyRF-KD",
       "category": "TinyML Intrusion Detection",
       "shortDescription": "A TinyML intrusion-detection study that compresses neural models for microcontrollers and checks every step from held-out data to fixed-point firmware.",
-      "fullDescription": "TinyRF-KD studies what remains true after compressing an intrusion detector for constrained hardware. The primary WSN-DS study uses exact-feature-group splits, ten seeds, fixed-point gates, and exhaustive replay on ESP32-C3 and Arduino UNO R4 WiFi. The manuscript is in preparation.",
+      "fullDescription": "TinyRF-KD studies what remains true after compressing an intrusion detector for constrained hardware. The primary WSN-DS study uses exact-feature-group splits, ten seeds, fixed-point gates, and exhaustive replay on ESP32-C3 and Arduino UNO R4 WiFi. The paper is under review at IEEE Transactions on Instrumentation and Measurement.",
       "techStack": ["Python", "PyTorch", "scikit-learn", "SHAP", "ONNX", "OpenVINO", "C", "ESP32-C3"],
       "implementation": [
         "Compressed a 69,893-parameter reference model into 1,189- and 3,397-parameter students with 4.64 and 13.27 KiB FP32 payloads, retaining 0.914-0.933 macro-F1 across 10 WSN-DS seeds.",
@@ -49,9 +57,13 @@
         "Replayed three qualified artifacts on ESP32-C3 and Arduino UNO R4 WiFi, matching every prediction and all five logits over the full test set.",
         "Measured 118-793 microseconds mean compute time across the qualified artifacts."
       ],
+      "proof": [
+        { "value": "1,189", "label": "parameters, down from 69,893" },
+        { "value": "56,301", "label": "held-out records matched on two boards" }
+      ],
       "liveLink": "",
-      "githubLink": "https://github.com/nishantharkut/TinyRF-KD",
-      "image": "/images/tinyrf-kd-preview.png",
+      "githubLink": "https://github.com/nishantharkut-research/TinyRF-KD",
+      "image": "/images/tinyrf-kd-hero.webp",
       "featured": true
     },
     {

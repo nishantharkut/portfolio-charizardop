@@ -1,0 +1,187 @@
+/* Foil cards, enamel pins and the dark case they sit in. Shared by the homepage and Achievements. */
+
+/* --x and --y say where the light is, from 0 to 1. See ui/followPointer.ts. */
+[data-tilt] {
+  --x: 0.3;
+  --y: 0.2;
+  perspective: 900px;
+}
+
+.foil-card {
+  position: relative;
+  display: block;
+  padding: 7px;
+  color: #fff6ec;
+  border-radius: 18px;
+  box-shadow: 0 18px 32px -14px rgba(40, 16, 4, 0.6);
+  transition: transform 0.2s ease-out;
+}
+
+.foil-card[data-metal='gold'] {
+  background: linear-gradient(135deg, #7a4e12, #f6d98a 22%, #b9832b 40%, #fff1bd 52%, #a66f1d 68%, #f0c766 84%, #6f450f);
+}
+
+.foil-card[data-metal='silver'] {
+  background: linear-gradient(135deg, #5c6066, #f2f4f6 22%, #9aa0a8 40%, #ffffff 52%, #80868e 68%, #d9dde1 84%, #555a60);
+}
+
+.foil-card[data-metal='bronze'] {
+  background: linear-gradient(135deg, #4a2614, #e0a07a 22%, #9a5a38 40%, #f6cdb0 52%, #7f4526 68%, #cf8a62 84%, #43210f);
+}
+
+.foil-card[data-metal='ember'] {
+  background: linear-gradient(135deg, #5a2408, #ff9a4d 22%, #c9561b 40%, #ffd0a0 52%, #a8430f 68%, #f08436 84%, #4f1f06);
+}
+
+.card-face {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  isolation: isolate;
+}
+
+.card-face > .card-art {
+  object-fit: cover;
+  object-position: top;
+}
+
+.card-face > .selection-field {
+  position: absolute;
+  inset: 54px 14px auto;
+  width: calc(100% - 28px);
+  overflow: visible;
+}
+
+.selection-field pattern circle {
+  fill: rgba(255, 255, 255, 0.26);
+}
+
+.selection-lit {
+  fill: #ffa35c;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.selection-field[data-lit='true'] .selection-lit {
+  opacity: 1;
+}
+
+/* Foil shows through a dot screen, like the rest of the site's artwork */
+.card-foil {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    115deg,
+    #ff7a3a 0%,
+    #ffd76a 8%,
+    #7de0c0 16%,
+    #6aa8ff 24%,
+    #d782ff 32%,
+    #ff7a3a 40%
+  );
+  background-size: 260% 260%;
+  background-position: calc(var(--x) * 100%) calc(var(--y) * 100%);
+  -webkit-mask-image: radial-gradient(circle, #000 1.3px, transparent 1.7px);
+  mask-image: radial-gradient(circle, #000 1.3px, transparent 1.7px);
+  -webkit-mask-size: 6px 6px;
+  mask-size: 6px 6px;
+  mix-blend-mode: color-dodge;
+  opacity: 0.34;
+  transition: opacity 0.3s ease;
+}
+
+.card-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(var(--x) * 100%) calc(var(--y) * 100%),
+    rgba(255, 240, 220, 0.3),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  [data-tilt]:hover > .foil-card {
+    transform: rotateY(calc((var(--x) - 0.5) * var(--turn, 22deg))) rotateX(calc((0.5 - var(--y)) * var(--nod, 18deg)));
+  }
+  [data-tilt]:hover .card-foil {
+    opacity: 0.85;
+  }
+  [data-tilt]:hover .card-glare {
+    opacity: 1;
+  }
+}
+
+.pin {
+  position: relative;
+  display: block;
+  width: 104px;
+  aspect-ratio: 1;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 9px 8px rgba(0, 0, 0, 0.6));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pin > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pin-logo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  height: fit-content;
+  margin: auto;
+  color: #fff;
+}
+
+.pin-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pin-logo img {
+  object-fit: contain;
+}
+
+.pin-logo[data-round='true'] {
+  clip-path: circle(50%);
+}
+
+.case-shell {
+  padding: clamp(28px, 4vw, 56px) clamp(12px, 3vw, 40px);
+  color: #fff6ec;
+  background-color: #1d130d;
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(224, 122, 56, 0.2), transparent 70%),
+    radial-gradient(circle, rgba(255, 220, 190, 0.09) 1px, transparent 1.5px);
+  background-size: auto, 10px 10px;
+  border: 2px solid var(--color-accent);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 7px #2c1c12,
+    inset 0 0 0 8px rgba(255, 190, 140, 0.16),
+    inset 0 18px 50px rgba(0, 0, 0, 0.55),
+    6px 6px 0 var(--shadow-neubrutalism);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foil-card,
+  .card-foil,
+  .card-glare,
+  .pin {
+    transition: none !important;
+  }
+  [data-tilt] > .foil-card {
+    transform: none !important;
+  }
+}

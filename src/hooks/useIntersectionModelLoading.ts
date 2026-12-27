@@ -107,19 +107,19 @@ export function useModelPreloading() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // NEVER preload or download the 64MB model on mobile devices (mobile uses GIF fallback)
+    // NEVER preload or download the 3D model on mobile devices (mobile uses the animated image)
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     if (isMobile) return;
 
     // Preload 3D model on desktop in background
     const link = document.createElement('link');
     link.rel = 'preload';
-    link.href = '/models/charizard.glb';
+    link.href = '/models/charizard-web.glb';
     link.as = 'fetch';
     link.crossOrigin = 'anonymous';
     link.setAttribute('fetchpriority', 'low');
     
-    if (!document.querySelector('link[href="/models/charizard.glb"]')) {
+    if (!document.querySelector('link[href="/models/charizard-web.glb"]')) {
       document.head.appendChild(link);
     }
 
@@ -127,7 +127,7 @@ export function useModelPreloading() {
     const preloadModel = async () => {
       try {
         const { useGLTF } = await import('@react-three/drei');
-        useGLTF.preload('/models/charizard.glb');
+        useGLTF.preload('/models/charizard-web.glb');
       } catch (error) {
         console.warn('Failed to preload 3D model:', error);
       }
@@ -137,7 +137,7 @@ export function useModelPreloading() {
     setTimeout(preloadModel, 100);
 
     return () => {
-      const existingLink = document.querySelector('link[href="/models/charizard.glb"]');
+      const existingLink = document.querySelector('link[href="/models/charizard-web.glb"]');
       if (existingLink) {
         existingLink.remove();
       }

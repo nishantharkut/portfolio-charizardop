@@ -7,6 +7,7 @@ import { useTheme } from "../../../contexts/ThemeContext";
 import { downloadResume } from "../../../utils/resume";
 import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
 import Logo from "../ui/Logo";
+import { setScrollLocked } from "../ui/SmoothScroll";
 import "../styles/Navbar.css";
 
 export default function Navbar() {
@@ -37,7 +38,7 @@ export default function Navbar() {
   const navItems = [
     { href: "/experience", label: "EXPERIENCE" },
     { href: "/projects", label: "PROJECTS" },
-    { href: "/achievements", label: "MILESTONES" },
+    { href: "/achievements", label: "ACHIEVEMENTS" },
   ];
 
   const handleNavClick = useCallback(() => {
@@ -46,11 +47,18 @@ export default function Navbar() {
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    setScrollLocked(isMobileMenuOpen);
+    return () => setScrollLocked(false);
   }, [isMobileMenuOpen]);
+
+  // Clear over the hero, frosted once content scrolls underneath
+  const [isScrolled, setIsScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Close menu on ESC
   useEffect(() => {
@@ -63,8 +71,8 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Gradient fade below navbar */}
-      <div className="navbar-fade" aria-hidden="true" />
+      {/* Frosted strip behind the navbar, so content never shows through the links */}
+      <div className="navbar-fade" data-scrolled={isScrolled} aria-hidden="true" />
 
       {/* Desktop navbar: [logo nishant.tech]   (empty center)   [EXPERIENCE  PROJECTS  MILESTONES] */}
       <header className="navbar navbar-desktop" role="banner">

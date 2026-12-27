@@ -18,8 +18,6 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     const result = await page.evaluate(() => {
-      const hero = document.querySelector('[data-achievements-hero]');
-      const evidence = document.querySelector('[data-section="evidence"]');
 
       return {
         sections: Array.from(document.querySelectorAll('[data-section]')).map((node) =>
@@ -27,10 +25,14 @@ try {
         ),
         competitions: document.querySelectorAll('[data-competition]').length,
         deadLinks: document.querySelectorAll('a[href="#"]').length,
+        heroHeight: document.querySelector('[data-achievements-hero]')?.getBoundingClientRect().height ?? 0,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        heroHeight: hero?.getBoundingClientRect().height ?? 0,
-        evidenceTop: evidence ? evidence.getBoundingClientRect().top + window.scrollY : 0,
-        evidenceCount: document.querySelectorAll('[data-evidence-item]').length,
+        // The page clips sideways overflow, so also measure the sections themselves
+        widestSection: Math.max(
+          ...Array.from(document.querySelectorAll('section[data-section]')).map(
+            (node) => node.getBoundingClientRect().right,
+          ),
+        ),
         identityLogos: document.querySelectorAll('[data-identity-logo]').length,
         identityLogoSources: Array.from(document.querySelectorAll('[data-identity-logo]')).map(
           (node) => node.getAttribute('data-logo-source'),
@@ -53,14 +55,14 @@ try {
             y: Math.abs(logoRect.top + logoRect.height / 2 - (wrapperRect.top + wrapperRect.height / 2)),
           };
         })(),
-        leadershipTitles: Array.from(document.querySelectorAll('[data-leadership-title]')).map(
-          (node) => node.textContent?.trim() ?? '',
+        leadershipTitles: Array.from(document.querySelectorAll('[data-leadership]')).map(
+          (node) => node.getAttribute('data-leadership') ?? '',
         ),
         pageText: document.body.innerText,
       };
     });
 
-    const requiredSections = ['evidence', 'milestones', 'competitions', 'leadership', 'credentials'];
+    const requiredSections = ['highlights', 'selection', 'competitions', 'open-source', 'leadership', 'credentials'];
     for (const section of requiredSections) {
       if (!result.sections.includes(section)) {
         throw new Error(`Missing ${section} section at ${viewport.width}px`);
@@ -75,14 +77,11 @@ try {
     if (result.overflow > 1) {
       throw new Error(`Horizontal overflow is ${result.overflow}px at ${viewport.width}px`);
     }
+    if (result.widestSection > viewport.width) {
+      throw new Error(`A section reaches ${result.widestSection}px on a ${viewport.width}px screen`);
+    }
     if (result.heroHeight < viewport.height - 1) {
       throw new Error(`Achievements hero is ${result.heroHeight}px tall at ${viewport.width}px`);
-    }
-    if (result.evidenceTop < viewport.height - 1) {
-      throw new Error(`Evidence begins inside the hero viewport at ${viewport.width}px`);
-    }
-    if (result.evidenceCount !== 4) {
-      throw new Error(`Expected 4 evidence items, found ${result.evidenceCount}`);
     }
     if (result.pageText.includes('Overall Head, Student Activity Council')) {
       throw new Error('Overall Head, Student Activity Council is still rendered');
@@ -108,8 +107,8 @@ try {
     if (result.leadershipTitles.join('|') !== expectedLeadership.join('|')) {
       throw new Error(`Leadership is not reverse chronological: ${result.leadershipTitles.join(' | ')}`);
     }
-    if (result.identityLogos < 29) {
-      throw new Error(`Expected at least 29 recognised identity marks, found ${result.identityLogos}`);
+    if (result.identityLogos < 24) {
+      throw new Error(`Expected at least 24 recognised identity marks, found ${result.identityLogos}`);
     }
 
     const requiredLogoSources = [

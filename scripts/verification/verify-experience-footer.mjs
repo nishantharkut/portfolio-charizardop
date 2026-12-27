@@ -256,15 +256,18 @@ try {
         throw new Error(`Company logo did not load at ${viewport.width}px: ${identity.company}`);
       }
     }
-    if (result.openSourceEntries !== 3) {
+    if (result.openSourceEntries !== 6) {
       throw new Error(
-        `Expected 3 curated open-source entries, found ${result.openSourceEntries} at ${viewport.width}px`,
+        `Expected 6 curated open-source entries, found ${result.openSourceEntries} at ${viewport.width}px`,
       );
     }
     const expectedOpenSourceLogos = [
       ['Learning Unlimited', '/assets/logos/learning-unlimited.png'],
+      ['Mifos', '/assets/logos/mifos.png'],
       ['Kiwix', '/assets/logos/kiwix.png'],
       ['Palisadoes Foundation', '/assets/logos/palisadoes-foundation.png'],
+      ['JoinMarket NG', '/assets/logos/joinmarket-ng.png'],
+      ['IOOS', '/assets/logos/ioos.jpg'],
     ];
     for (const [index, identity] of result.openSourceIdentities.entries()) {
       const expected = expectedOpenSourceLogos[index];
@@ -297,7 +300,7 @@ try {
       throw new Error('QuickIntell is still described as ongoing');
     }
     for (const requiredOpenSourceEvidence of [
-      '16 merged pull requests',
+      '23 merged pull requests',
       '9 merged pull requests across 38 unique files',
       'autoscheduler swap validation',
       '5 merged pull requests',

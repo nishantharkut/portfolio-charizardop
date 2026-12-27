@@ -246,7 +246,7 @@ export default function Footer() {
             
             <div className="flex flex-col items-center lg:items-end text-center lg:text-right space-y-2">
               <p className="text-sm font-bold" style={{ color: 'var(--color-text-secondary)' }}>
-                Open to work & collaborations
+                Looking for a Summer 2027 internship, or full-time from January 2028
               </p>
               <p className="text-xs font-bold" style={{ color: 'var(--color-text-muted)' }}>
                 © {new Date().getFullYear()} Nishant. All Rights Reserved

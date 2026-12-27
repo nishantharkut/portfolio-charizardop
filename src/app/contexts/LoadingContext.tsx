@@ -65,10 +65,10 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [isVideoComplete, isInitialLoading, hasCompletedInitialLoad]);
 
-  // ── Hard Safety Net: NEVER allow the loader to remain past 8.2s under any conditions ──
+  // ── Hard Safety Net: NEVER allow the loader to remain past 4.5s under any conditions ──
   useEffect(() => {
     if (!isInitialLoading || hasCompletedInitialLoad) return;
-    const timer = setTimeout(dismiss, 8200);
+    const timer = setTimeout(dismiss, 4500);
     return () => clearTimeout(timer);
   }, [isInitialLoading, hasCompletedInitialLoad]);
 

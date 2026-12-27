@@ -1,0 +1,407 @@
+/* Achievements, below the hero.
+   Three sizes only: 32px section headings, 18px names, 16px everything else. */
+
+.achievements {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(72px, 11vh, 112px);
+  width: 100%;
+  max-width: 1184px;
+  margin-inline: auto;
+  padding: clamp(64px, 10vh, 104px) 16px clamp(80px, 12vh, 128px);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.achievements header {
+  margin-bottom: 32px;
+}
+
+.achievements h2 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.achievements h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.achievements p {
+  color: var(--color-text-secondary);
+}
+
+.achievements header p {
+  max-width: 72ch;
+  margin-top: 8px;
+  text-wrap: pretty;
+}
+
+.achievements header a,
+.entry details a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.achievements ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Hand of cards ---------- */
+
+.achievements .hand {
+  display: flex;
+  gap: 16px;
+  margin-inline: -16px;
+  padding: 12px max(16px, calc(50% - 132px)) 32px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.hand::-webkit-scrollbar {
+  display: none;
+}
+
+.hand > li {
+  flex: 0 0 264px;
+  scroll-snap-align: center;
+}
+
+.card-copy {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 3px;
+  padding: 44px 26px 18px 16px;
+  background: linear-gradient(to top, rgba(8, 4, 3, 0.94) 66%, transparent);
+}
+
+/* Every dot counts on this one, so nothing may fade them */
+.foil-card[data-metal='ember'] .card-copy {
+  padding-top: 0;
+  background: none;
+}
+
+.card-copy strong {
+  font-weight: 600;
+  color: #ffb27a;
+}
+
+.card-copy > span {
+  color: #e6d9cc;
+}
+
+.hand .foil-card {
+  aspect-ratio: 252 / 404;
+}
+
+.foil-card .logo-tile {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.foil-card .logo-tile svg {
+  width: 22px;
+  height: 22px;
+}
+
+.foil-card:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+@media (min-width: 1000px) {
+  .achievements .hand {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin-inline: 0;
+    padding: 24px 0 40px;
+    overflow: visible;
+  }
+  .hand > li {
+    width: 109%;
+    margin-left: -4.5%;
+    transform: translateY(var(--drop)) rotate(var(--angle));
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hand > li:nth-child(1) { --angle: -6deg; --drop: 34px; --stack: 200%; }
+  .hand > li:nth-child(2) { --angle: -3deg; --drop: 9px; --stack: 100%; }
+  .hand > li:nth-child(3) { --angle: 0deg; --drop: 0px; --stack: 0%; }
+  .hand > li:nth-child(4) { --angle: 3deg; --drop: 9px; --stack: -100%; }
+  .hand > li:nth-child(5) { --angle: 6deg; --drop: 34px; --stack: -200%; }
+
+  .hand > li:hover,
+  .hand > li:focus-within {
+    z-index: 1;
+    transform: translateY(-14px) scale(1.05);
+    transition-duration: 0.35s;
+  }
+}
+
+/* The cards are dealt from one stack, once */
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .hand[data-dealt='false'] > li {
+    transform: translateX(calc(var(--stack) * 0.92)) translateY(20px) rotate(calc(var(--angle) * 0.3));
+  }
+}
+
+/* ---------- Badge case ---------- */
+
+.badge-case ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 10px;
+}
+
+.badge-case li {
+  --x: 0.5;
+  --y: 0.5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  perspective: 600px;
+}
+
+.badge-case p {
+  max-width: 24ch;
+  color: #d9c8b8;
+}
+
+.badge-case h3 {
+  font-size: 16px;
+}
+
+@media (hover: hover) {
+  .badge-case li:hover .pin {
+    transform: rotateY(calc((var(--x) - 0.5) * 60deg)) rotateX(calc((0.5 - var(--y)) * 40deg)) scale(1.12);
+  }
+}
+
+@media (min-width: 760px) {
+  .badge-case ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 48px 16px;
+  }
+  .badge-case h3 {
+    font-size: 18px;
+  }
+  .pin {
+    width: 124px;
+  }
+}
+
+/* ---------- Merged pull requests ---------- */
+
+.merged {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.merged span {
+  width: 11px;
+  height: 11px;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* ---------- Roles over time ---------- */
+
+.roles {
+  --label: 412px;
+}
+
+.roles li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px 16px;
+  align-items: center;
+  padding-block: 12px;
+}
+
+.roles h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.roles-years {
+  display: none;
+}
+
+.roles-track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 12px;
+  background: radial-gradient(circle, var(--color-border-hover) 1.5px, transparent 2px) 0 50% / 12px 12px;
+}
+
+.roles-track > span {
+  position: absolute;
+  inset-block: 0;
+  background: linear-gradient(90deg, var(--color-accent-dark), var(--color-accent) 60%, var(--color-accent-light));
+  border-radius: 6px;
+}
+
+.roles-track > span[data-ongoing='true'] {
+  border-radius: 6px 0 0 6px;
+  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+
+@media (min-width: 860px) {
+  .roles li {
+    grid-template-columns: 48px calc(var(--label) - 64px) minmax(0, 1fr);
+  }
+  .roles-track {
+    grid-column: auto;
+  }
+  .roles-years {
+    position: relative;
+    display: block;
+    height: 24px;
+    margin: 0 0 8px calc(var(--label) + 16px);
+    color: var(--color-text-secondary);
+  }
+  .roles-years span {
+    position: absolute;
+  }
+}
+
+/* ---------- Entries ---------- */
+
+.entry-grid {
+  display: grid;
+  gap: 28px 32px;
+}
+
+@media (min-width: 640px) {
+  .entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .entry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* White in both themes: most of these logos are drawn for a white page */
+.logo-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  color: #24211f;
+  background: #fff;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 10px;
+}
+
+.logo-tile svg {
+  width: 28px;
+  height: 28px;
+}
+
+.logo-tile img {
+  padding: 7px;
+  object-fit: contain;
+}
+
+.logo-tile[data-logo-fit='cover'] img {
+  padding: 0;
+  object-fit: cover;
+}
+
+.entry h3 a {
+  transition: color 0.2s ease;
+}
+
+.entry h3 a span {
+  white-space: nowrap;
+}
+
+.entry h3 a:hover {
+  color: var(--color-accent-text);
+}
+
+.entry h3 svg {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--color-accent);
+}
+
+.entry details {
+  margin-top: 6px;
+}
+
+.entry summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--color-accent-text);
+}
+
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.entry summary svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+
+.entry details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.entry details ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand > li,
+  .selection-lit,
+  .entry summary svg {
+    transition: none !important;
+  }
+  .badge-case li .pin {
+    transform: none !important;
+  }
+}

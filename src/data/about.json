@@ -2,7 +2,7 @@
   "hero": {
     "badge": "Pre-final-year IT student",
     "title": "About",
-    "subtitle": "Pre-final-year Information Technology student at IIIT Gwalior, graduating in May 2028. I completed a year at QuickIntell working on healthcare document processing, X12 835 generation, product features, testing, and production debugging.",
+    "subtitle": "I'm a pre-final-year IT student at IIIT Gwalior. I spent a year as a software engineering intern at QuickIntell, and I'm now looking for a Summer 2027 internship, or a full-time role from January 2028.",
     "profileImage": "/nishant-image.webp",
     "profileAlt": "Nishant Harkut",
     "profileCaption": "Nishant Harkut"
@@ -30,7 +30,7 @@
     {
       "title": "Open source",
       "content": [
-        "I have 16 merged pull requests across Learning Unlimited, Kiwix, and the Palisadoes Foundation. The work includes regression tests, accessibility fixes, dependency cleanup, and React refactors shaped by maintainer review."
+        "I have 23 merged pull requests across six open-source organizations, including Learning Unlimited, Mifos, and Kiwix. The work includes regression tests, accessibility fixes, dependency cleanup, and React refactors shaped by maintainer review."
       ]
     },
     {
@@ -42,7 +42,7 @@
   ],
   "stats": [
     { "number": "1 year", "label": "Software Engineering Experience" },
-    { "number": "16", "label": "Merged Open-Source Pull Requests" },
+    { "number": "23", "label": "Merged Open-Source Pull Requests" },
     { "number": "13+", "label": "National-Level Hackathon Finals / Semifinals" }
   ],
   "resume": {

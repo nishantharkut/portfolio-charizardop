@@ -3,7 +3,7 @@ import AchievementsClient from './AchievementsClient';
 
 export const metadata: Metadata = {
   title: 'Achievements | Nishant Harkut | Hackathons, Open Source & CP',
-  description: 'Competitions, awards, and credentials of Nishant Harkut: Amazon ML Summer School 2026, HackOn with Amazon finalist, HackByte 4.0 track winner, 16 merged open-source PRs (Kiwix, Learning Unlimited, Palisadoes), and Competitive Programming ratings.',
+  description: 'Competitions, awards, and credentials of Nishant Harkut: Amazon ML Summer School 2026, HackOn with Amazon finalist, HackByte 4.0 finalist, 23 merged open-source PRs (Learning Unlimited, Mifos, Kiwix), and Competitive Programming ratings.',
   keywords: [
     'Nishant Harkut Achievements',
     'Amazon ML Summer School 2026',

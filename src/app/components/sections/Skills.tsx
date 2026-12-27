@@ -1,108 +1,61 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef, type CSSProperties } from "react";
+import Link from "next/link";
+import { useInView } from "framer-motion";
+import type { IconType } from "react-icons";
 import {
-  SiC,
-  SiCplusplus,
-  SiPython,
-  SiGo,
-  SiTypescript,
-  SiJavascript,
-  SiKotlin,
-  SiGnubash,
-  SiHtml5,
-  SiCss3,
-  SiReact,
-  SiNextdotjs,
-  SiTailwindcss,
-  SiThreedotjs,
-  SiGreensock,
-  SiFramer,
+  SiAmazonwebservices,
+  SiDocker,
   SiFastapi,
-  SiHono,
-  SiNodedotjs,
-  SiExpress,
-  SiGraphql,
-  SiPytorch,
-  SiScikitlearn,
-  SiPandas,
+  SiGit,
+  SiGo,
+  SiLinux,
+  SiMongodb,
   SiNumpy,
   SiOnnx,
-  SiMongodb,
+  SiPandas,
   SiPostgresql,
-  SiMysql,
-  SiAmazondynamodb,
-  SiFirebase,
-  SiSupabase,
-  SiAmazonwebservices,
-  SiGooglecloud,
-  SiVercel,
-  SiDocker,
-  SiNginx,
-  SiGithubactions,
-  SiGit,
-  SiGithub,
-  SiPostman,
   SiPytest,
-  SiJest,
-  SiVitest,
-  SiLinux,
+  SiPython,
+  SiPytorch,
+  SiReact,
+  SiScikitlearn,
+  SiTypescript,
 } from "react-icons/si";
-import { TbApi, TbWebhook, TbBrain } from "react-icons/tb";
-import type { IconType } from "react-icons";
+import { TbBrain, TbSql } from "react-icons/tb";
+import "../styles/Collectibles.css";
+import "../styles/Home.css";
 
-interface TechItem {
+interface Tool {
   name: string;
   icon: IconType;
 }
 
-interface TechGroup {
-  label: string;
-  items: TechItem[];
-}
+const primaryStack: (Tool & { usedFor: string })[] = [
+  { name: "Python", icon: SiPython, usedFor: "19 payer-specific document parsers at QuickIntell" },
+  { name: "TypeScript", icon: SiTypescript, usedFor: "GitLore's API, with 35+ endpoints" },
+  { name: "React", icon: SiReact, usedFor: "An 8-KPI operations dashboard at QuickIntell" },
+  { name: "FastAPI", icon: SiFastapi, usedFor: "The PocketBuddy and ArthSaathi backends" },
+  { name: "AWS", icon: SiAmazonwebservices, usedFor: "PocketBuddy's Lambda, SQS and DynamoDB event path" },
+];
 
-const techGroups: TechGroup[] = [
+const supporting: { label: string; items: Tool[] }[] = [
   {
-    label: "Languages",
+    label: "Engineering",
     items: [
-      { name: "Python", icon: SiPython },
       { name: "Go", icon: SiGo },
-      { name: "TypeScript", icon: SiTypescript },
-      { name: "JavaScript", icon: SiJavascript },
-      { name: "C", icon: SiC },
-      { name: "C++", icon: SiCplusplus },
-      { name: "Kotlin", icon: SiKotlin },
-      { name: "Bash", icon: SiGnubash },
-      { name: "HTML", icon: SiHtml5 },
-      { name: "CSS", icon: SiCss3 },
+      { name: "SQL", icon: TbSql },
+      { name: "Postgres", icon: SiPostgresql },
+      { name: "MongoDB", icon: SiMongodb },
+      { name: "Git", icon: SiGit },
+      { name: "Docker", icon: SiDocker },
+      { name: "Linux", icon: SiLinux },
+      { name: "pytest", icon: SiPytest },
     ],
   },
   {
-    label: "Frontend",
-    items: [
-      { name: "React", icon: SiReact },
-      { name: "Next.js", icon: SiNextdotjs },
-      { name: "Tailwind", icon: SiTailwindcss },
-      { name: "Three.js", icon: SiThreedotjs },
-      { name: "GSAP", icon: SiGreensock },
-      { name: "Framer Motion", icon: SiFramer },
-    ],
-  },
-  {
-    label: "Backend",
-    items: [
-      { name: "FastAPI", icon: SiFastapi },
-      { name: "Hono", icon: SiHono },
-      { name: "Node.js", icon: SiNodedotjs },
-      { name: "Express", icon: SiExpress },
-      { name: "REST", icon: TbApi },
-      { name: "GraphQL", icon: SiGraphql },
-      { name: "WebSockets", icon: TbWebhook },
-      { name: "SSE", icon: TbWebhook },
-    ],
-  },
-  {
-    label: "Machine Learning / Data",
+    label: "Applied ML and research",
     items: [
       { name: "PyTorch", icon: SiPytorch },
       { name: "scikit-learn", icon: SiScikitlearn },
@@ -112,101 +65,51 @@ const techGroups: TechGroup[] = [
       { name: "ONNX", icon: SiOnnx },
     ],
   },
-  {
-    label: "Databases",
-    items: [
-      { name: "MongoDB", icon: SiMongodb },
-      { name: "PostgreSQL", icon: SiPostgresql },
-      { name: "MySQL", icon: SiMysql },
-      { name: "DynamoDB", icon: SiAmazondynamodb },
-      { name: "Firebase", icon: SiFirebase },
-      { name: "Supabase", icon: SiSupabase },
-    ],
-  },
-  {
-    label: "Cloud / DevOps",
-    items: [
-      { name: "AWS", icon: SiAmazonwebservices },
-      { name: "GCP", icon: SiGooglecloud },
-      { name: "Vercel", icon: SiVercel },
-      { name: "Docker", icon: SiDocker },
-      { name: "Nginx", icon: SiNginx },
-      { name: "GitHub Actions", icon: SiGithubactions },
-    ],
-  },
-  {
-    label: "Tools",
-    items: [
-      { name: "Git", icon: SiGit },
-      { name: "GitHub", icon: SiGithub },
-      { name: "Postman", icon: SiPostman },
-      { name: "pytest", icon: SiPytest },
-      { name: "Jest", icon: SiJest },
-      { name: "Vitest", icon: SiVitest },
-      { name: "Linux", icon: SiLinux },
-    ],
-  },
 ];
 
 export default function Skills() {
+  const board = useRef<HTMLDivElement>(null);
+  // A single wave of key presses, the first time the keyboard is seen
+  const played = useInView(board, { once: true, amount: 0.4 });
+  const [engineering, research] = supporting;
+
   return (
-    <section id="skills" className="relative py-16 sm:py-20 md:py-24 lg:py-28">
+    <section id="skills" className="relative py-16 sm:py-20 lg:py-24">
       <div className="section-container">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="section-heading-gradient text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-14"
-        >
-          Tech Stack
-        </motion.h2>
+        <h2 className="section-heading-gradient text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-4">Tech Stack</h2>
+        <p className="section-lead">
+          The big keys are what I use most. Brown keys are engineering tools, and orange ones are for machine learning.
+        </p>
 
-        <div className="flex flex-col gap-10 sm:gap-12">
-          {techGroups.map((group, gi) => (
-            <motion.div
-              key={group.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: gi * 0.06 }}
-            >
-              {/* Category label */}
-              <p
-                className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.15em] mb-5"
-                style={{ color: "var(--color-text-muted)" }}
-              >
-                {group.label}
-              </p>
-
-              {/* Icon grid */}
-              <div className="flex flex-wrap gap-x-6 gap-y-5 sm:gap-x-8 sm:gap-y-6">
-                {group.items.map((item) => (
-                  <div
-                    key={item.name}
-                    className="group flex items-center gap-2.5 transition-colors duration-200"
-                  >
-                    <item.icon
-                      className="w-5 h-5 sm:w-[22px] sm:h-[22px] flex-shrink-0 transition-colors duration-200"
-                      style={{ color: "var(--color-text-muted)" }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.color = "var(--color-accent)")
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.color = "var(--color-text-muted)")
-                      }
-                    />
-                    <span
-                      className="text-[13px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 group-hover:text-[var(--color-text)]"
-                      style={{ color: "var(--color-text-muted)" }}
-                    >
-                      {item.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+        <div ref={board} className="keyboard case-shell" data-played={played}>
+          <ul className="keys-main">
+            {primaryStack.map((tool, i) => (
+              <li key={tool.name} className="keycap" style={{ "--i": i } as CSSProperties}>
+                <tool.icon aria-hidden="true" />
+                <strong>{tool.name}</strong>
+                <span>{tool.usedFor}</span>
+              </li>
+            ))}
+          </ul>
+          <ul className="keys-small">
+            {engineering.items.map((tool, i) => (
+              <li key={tool.name} className="keycap" data-tone="brown" style={{ "--i": i + 3 } as CSSProperties}>
+                <tool.icon aria-hidden="true" />
+                {tool.name}
+              </li>
+            ))}
+            {research.items.map((tool, i) => (
+              <li key={tool.name} className="keycap" data-tone="ember" style={{ "--i": i + 6 } as CSSProperties}>
+                <tool.icon aria-hidden="true" />
+                {tool.name}
+              </li>
+            ))}
+            <li className="key-wide" style={{ "--i": 12 } as CSSProperties}>
+              <Link href="/about" className="keycap">
+                All my tools
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
