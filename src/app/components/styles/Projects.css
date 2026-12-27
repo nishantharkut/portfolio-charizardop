@@ -40,6 +40,12 @@
   color: var(--color-text);
 }
 
+.work-rule {
+  flex-shrink: 0;
+  height: 1px;
+  background: var(--color-border-hover);
+}
+
 .work-track {
   display: flex;
   flex: 1;

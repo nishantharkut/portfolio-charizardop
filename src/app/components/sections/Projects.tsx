@@ -97,6 +97,8 @@ const Projects = () => {
         </p>
       </div>
 
+      <div className="work-rule" aria-hidden="true" />
+
       <div className="work-track" ref={trackRef}>
         {projects.map((project, index) => (
           <article className="work-panel" key={project.id}>
